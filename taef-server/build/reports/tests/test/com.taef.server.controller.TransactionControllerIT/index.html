@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - com.taef.server.controller.TransactionControllerIT</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<span class="breadcrumb">com.taef.server.controller.TransactionControllerIT</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :taef-server:test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :taef-server:test</h2>
+<h1>TransactionControllerIT</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">5</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">2.972s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<table class="test-results sortable">
+<thead>
+<tr>
+<th>Child</th>
+<th>Name</th>
+<th data-sort-default="desc">Tests</th>
+<th data-sort-default="desc">Failures</th>
+<th data-sort-default="desc">Skipped</th>
+<th data-sort-default="desc">Duration</th>
+<th>Success rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="success">Create transaction returns 201 Created</td>
+<td class="path">testCreateTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="17">0.017s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Get transaction returns 200 OK with history in order</td>
+<td class="path">testGetTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="63">0.063s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Illegal transition returns 409 Conflict</td>
+<td class="path">testIllegalTransitionReturns409()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="26">0.026s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">
+<a href="testNonexistentTransactionReturns404().html">Nonexistent transaction returns 404 Not Found</a>
+</td>
+<td class="path">testNonexistentTransactionReturns404()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="37">0.037s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+<tr>
+<td class="success">Transition transaction returns 200 OK</td>
+<td class="path">testTransitionTransaction()</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td data-sort-value="40">0.040s</td>
+<td class="success" data-sort-value="100">100%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<pre id="root-0-test-stdout-com.taef.server.controller.TransactionControllerIT">2026-09-21T09:00:20.274Z  INFO 2088 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.controller.TransactionControllerIT]: TransactionControllerIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-21T09:00:20.286Z  INFO 2088 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.controller.TransactionControllerIT
+2026-09-21T09:00:20.289Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
+2026-09-21T09:00:20.416Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: 3151a31ae488238b6279297cc5016ea1825fc9c6b322faad8c680cad42c3f749
+2026-09-21T09:00:21.914Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT1.6252142S
+2026-09-21T09:00:21.914Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:59951/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.2)
+
+2026-09-21T09:00:21.946Z  INFO 2088 --- [    Test worker] c.t.s.c.TransactionControllerIT          : Starting TransactionControllerIT using Java 25.0.1 with PID 2088 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
+2026-09-21T09:00:21.947Z  INFO 2088 --- [    Test worker] c.t.s.c.TransactionControllerIT          : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-09-21T09:00:22.168Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-21T09:00:22.184Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 14 ms. Found 4 JPA repository interfaces.
+2026-09-21T09:00:22.238Z  INFO 2088 --- [    Test worker] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-21T09:00:22.238Z  INFO 2088 --- [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-21T09:00:22.239Z  INFO 2088 --- [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.26]
+2026-09-21T09:00:22.260Z  INFO 2088 --- [    Test worker] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-09-21T09:00:22.260Z  INFO 2088 --- [    Test worker] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 311 ms
+2026-09-21T09:00:22.292Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-09-21T09:00:22.313Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection org.postgresql.jdbc.PgConnection@768511c3
+2026-09-21T09:00:22.314Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-09-21T09:00:22.318Z  INFO 2088 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:59951/test (PostgreSQL 16.15)
+2026-09-21T09:00:22.333Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; does not exist yet
+2026-09-21T09:00:22.336Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.006s)
+2026-09-21T09:00:22.350Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; ...
+2026-09-21T09:00:22.383Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;public&quot;: &lt;&lt; Empty Schema &gt;&gt;
+2026-09-21T09:00:22.389Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema &quot;public&quot; to version &quot;1 - init&quot;
+2026-09-21T09:00:22.422Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema &quot;public&quot;, now at version v1 (execution time 00:00.019s)
+2026-09-21T09:00:22.438Z  INFO 2088 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-09-21T09:00:22.440Z  INFO 2088 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-09-21T09:00:22.450Z  INFO 2088 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-21T09:00:22.515Z  INFO 2088 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-21T09:00:22.529Z  INFO 2088 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-21T09:00:22.670Z  INFO 2088 --- [    Test worker] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 59961 (http) with context path '/'
+2026-09-21T09:00:22.675Z  INFO 2088 --- [    Test worker] c.t.s.c.TransactionControllerIT          : Started TransactionControllerIT in 0.757 seconds (process running for 23.977)
+</pre>
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-com.taef.server.controller.TransactionControllerIT">Copy</button>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Sep 21, 2026, 2:30:29 PM</p>
+</div>
+</div>
+</body>
+</html>

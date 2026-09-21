@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.controller.RecoveryExecutionEndpointIT" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-09-21T09:00:17.053Z" hostname="KANEESH_RAINA" time="2.806">
+  <properties/>
+  <testcase name="9. Stale decision protection: endpoint calculates decision freshly from current evidence, ignoring any client payload" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.08"/>
+  <testcase name="6. Repeated execution of VERIFY_SUCCESS is idempotent and yields ALREADY_APPLIED" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.096"/>
+  <testcase name="7. Repeated execution of VERIFY_FAILURE is idempotent and yields ALREADY_APPLIED" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.067"/>
+  <testcase name="3. POST /transactions/{id}/recovery/execute with strong FAILED transitions IN_DOUBT to VERIFIED_FAILURE" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.057"/>
+  <testcase name="8. Illegal transition attempt from CREATED state is safely REJECTED" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.039"/>
+  <testcase name="5. POST /transactions/{id}/recovery/execute with MANUAL_ESCALATION transitions IN_DOUBT to MANUAL_ESCALATION" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.056"/>
+  <testcase name="4. POST /transactions/{id}/recovery/execute with WAIT leaves state unchanged and produces no event" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.045"/>
+  <testcase name="2. POST /transactions/{id}/recovery/execute with strong SUCCESS transitions IN_DOUBT to VERIFIED_SUCCESS" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.06"/>
+  <testcase name="1. POST /transactions/{id}/recovery/execute for nonexistent transaction returns 404" classname="com.taef.server.controller.RecoveryExecutionEndpointIT" time="0.011"/>
+  <system-out><![CDATA[2026-09-21T09:00:17.057Z  INFO 2088 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.controller.RecoveryExecutionEndpointIT]: RecoveryExecutionEndpointIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-09-21T09:00:17.066Z  INFO 2088 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.controller.RecoveryExecutionEndpointIT
+2026-09-21T09:00:17.069Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
+2026-09-21T09:00:17.182Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: 684d0d3cf362a9696417073b8ddddb1a46b4f6c38df2bd4e4666f707587c6a3c
+2026-09-21T09:00:18.586Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT1.5167937S
+2026-09-21T09:00:18.587Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:59935/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.2)
+
+2026-09-21T09:00:18.610Z  INFO 2088 --- [    Test worker] c.t.s.c.RecoveryExecutionEndpointIT      : Starting RecoveryExecutionEndpointIT using Java 25.0.1 with PID 2088 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
+2026-09-21T09:00:18.610Z  INFO 2088 --- [    Test worker] c.t.s.c.RecoveryExecutionEndpointIT      : No active profile set, falling back to 1 default profile: "default"
+2026-09-21T09:00:18.762Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-09-21T09:00:18.779Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 16 ms. Found 4 JPA repository interfaces.
+2026-09-21T09:00:18.839Z  INFO 2088 --- [    Test worker] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 0 (http)
+2026-09-21T09:00:18.840Z  INFO 2088 --- [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-09-21T09:00:18.840Z  INFO 2088 --- [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.26]
+2026-09-21T09:00:18.868Z  INFO 2088 --- [    Test worker] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring embedded WebApplicationContext
+2026-09-21T09:00:18.868Z  INFO 2088 --- [    Test worker] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 256 ms
+2026-09-21T09:00:18.906Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-09-21T09:00:18.930Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@33e0d356
+2026-09-21T09:00:18.931Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-09-21T09:00:18.934Z  INFO 2088 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:59935/test (PostgreSQL 16.15)
+2026-09-21T09:00:18.953Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-09-21T09:00:18.955Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.006s)
+2026-09-21T09:00:18.970Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-09-21T09:00:19.010Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-09-21T09:00:19.017Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init"
+2026-09-21T09:00:19.054Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.023s)
+2026-09-21T09:00:19.071Z  INFO 2088 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-09-21T09:00:19.077Z  INFO 2088 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-09-21T09:00:19.091Z  INFO 2088 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-09-21T09:00:19.169Z  INFO 2088 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-09-21T09:00:19.189Z  INFO 2088 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-09-21T09:00:19.333Z  INFO 2088 --- [    Test worker] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 59946 (http) with context path '/'
+2026-09-21T09:00:19.336Z  INFO 2088 --- [    Test worker] c.t.s.c.RecoveryExecutionEndpointIT      : Started RecoveryExecutionEndpointIT in 0.747 seconds (process running for 20.638)
+2026-09-21T09:00:19.386Z  INFO 2088 --- [o-auto-4-exec-2] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-09-21T09:00:19.386Z  INFO 2088 --- [o-auto-4-exec-2] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-09-21T09:00:19.386Z  INFO 2088 --- [o-auto-4-exec-2] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

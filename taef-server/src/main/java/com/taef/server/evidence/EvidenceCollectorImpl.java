@@ -1,0 +1,112 @@
+package com.taef.server.evidence;
+
+import com.taef.core.engine.EvidenceCollector;
+import com.taef.core.model.Evidence;
+import com.taef.core.spi.EvidenceSource;
+import com.taef.server.persistence.EvidenceEntity;
+import com.taef.server.persistence.EvidenceRepository;
+import com.taef.server.persistence.EvidenceSourceEntity;
+import com.taef.server.persistence.EvidenceSourceRepository;
+import com.taef.server.persistence.TransactionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.UUID;
+
+@Service
+public class EvidenceCollectorImpl implements EvidenceCollector {
+
+    private static final Logger log = LoggerFactory.getLogger(EvidenceCollectorImpl.class);
+
+    private final EvidenceSourceRegistry registry;
+    private final EvidenceRepository evidenceRepository;
+    private final EvidenceSourceRepository evidenceSourceRepository;
+    private final TransactionRepository transactionRepository;
+
+    public EvidenceCollectorImpl(
+            EvidenceSourceRegistry registry,
+            EvidenceRepository evidenceRepository,
+            EvidenceSourceRepository evidenceSourceRepository,
+            TransactionRepository transactionRepository) {
+        this.registry = registry;
+        this.evidenceRepository = evidenceRepository;
+        this.evidenceSourceRepository = evidenceSourceRepository;
+        this.transactionRepository = transactionRepository;
+    }
+
+    @Override
+    public void registerSource(EvidenceSource source) {
+        registry.register(source);
+        ensureSourcePersisted(source.getSourceId(), source.getReliabilityScore());
+    }
+
+    @Override
+    @Transactional
+    public List<Evidence> collect(String transactionId) {
+        UUID uuid = parseUuid(transactionId);
+
+        if (!transactionRepository.existsById(uuid)) {
+            throw new NoSuchElementException("transaction not found");
+        }
+
+        List<Evidence> collected = new ArrayList<>();
+
+        for (EvidenceSource source : registry.getAllSources()) {
+            try {
+                Evidence evidence = source.query(transactionId);
+                if (evidence != null) {
+                    collected.add(evidence);
+                } else {
+                    log.warn("Evidence source '{}' returned null evidence for transaction '{}'",
+                            source.getSourceId(), transactionId);
+                }
+            } catch (Exception ex) {
+                // Critical TAEF distinction: A source communication failure does NOT crash
+                // the collection process and does NOT become a business-level transaction failure.
+                log.error("Failed to query evidence source '{}' for transaction '{}': {}",
+                        source.getSourceId(), transactionId, ex.getMessage(), ex);
+            }
+        }
+
+        // Persist all successfully collected evidence into PostgreSQL
+        for (Evidence evidence : collected) {
+            ensureSourcePersisted(evidence.getSourceId(), evidence.getSourceReliabilityAtCapture());
+            EvidenceEntity entity = new EvidenceEntity(
+                    uuid,
+                    evidence.getSourceId(),
+                    evidence.getReportedState(),
+                    evidence.getSourceReliabilityAtCapture(),
+                    evidence.getTimestamp()
+            );
+            evidenceRepository.save(entity);
+        }
+
+        return Collections.unmodifiableList(collected);
+    }
+
+    private void ensureSourcePersisted(String sourceId, double reliability) {
+        evidenceSourceRepository.findById(sourceId).ifPresentOrElse(
+                existing -> {
+                    existing.setReliabilityScore(reliability);
+                    existing.setLastUpdated(Instant.now());
+                    evidenceSourceRepository.save(existing);
+                },
+                () -> evidenceSourceRepository.save(new EvidenceSourceEntity(sourceId, reliability, Instant.now()))
+        );
+    }
+
+    private UUID parseUuid(String transactionId) {
+        try {
+            return UUID.fromString(transactionId);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new NoSuchElementException("transaction not found");
+        }
+    }
+}

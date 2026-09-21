@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'taef'
+
+include 'taef-core'
+include 'taef-server'
+include 'taef-simulator'

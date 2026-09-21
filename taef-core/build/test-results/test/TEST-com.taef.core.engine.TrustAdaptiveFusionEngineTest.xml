@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.core.engine.TrustAdaptiveFusionEngineTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-09-21T08:59:55.043Z" hostname="KANEESH_RAINA" time="0.066">
+  <properties/>
+  <testcase name="16. Engine never produces NaN or Infinity for any combination of inputs" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.008"/>
+  <testcase name="15. Normalization guarantees all state confidences sum to 1.0" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.005"/>
+  <testcase name="19. Performance / Complexity test: executes in linear O(n) time for 5000 evidence items" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.02"/>
+  <testcase name="12. Future timestamp is clamped safely with zero age (no exponential blowup)" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="3. Multiple sources agreeing on SUCCESS result in 1.0 confidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="18. Determinism: identical inputs and reference time produce bitwise identical results" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.002"/>
+  <testcase name="11. Empty evidence list returns UNKNOWN with 0.0 confidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="1. Single SUCCESS evidence results in SUCCESS with 1.0 confidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="6. Reliability differences favor the more reliable source" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="5. Conflicting evidence partitions confidence proportionally" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="8. Corroboration bonus rewards multiple agreeing independent sources" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="10. UNKNOWN evidence is safely handled in normalization" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="9. Duplicate records from the same source are not counted as multiple sources" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="2. Single FAILED evidence results in FAILED with 1.0 confidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="14. Reliability values outside [0.0, 1.0] are safely clamped" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="13. Very old evidence decays gracefully without producing NaN" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="17. Mathematical benchmark test: Source A (0.95), Source B (0.90) SUCCESS vs Source C (0.85) FAILED" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="7. Recency decay reduces influence of older evidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <testcase name="4. Multiple sources agreeing on FAILED result in 1.0 confidence" classname="com.taef.core.engine.TrustAdaptiveFusionEngineTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

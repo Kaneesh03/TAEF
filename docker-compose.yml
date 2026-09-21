@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: taef-postgres
+    environment:
+      POSTGRES_DB: taef
+      POSTGRES_USER: taef
+      POSTGRES_PASSWORD: taef
+    ports:
+      - "5432:5432"
+    volumes:
+      - taef-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  taef-pgdata:
