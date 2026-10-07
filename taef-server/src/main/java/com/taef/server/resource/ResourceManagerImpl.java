@@ -6,6 +6,7 @@ import com.taef.server.persistence.ResourceEntity;
 import com.taef.server.persistence.ResourceRepository;
 import com.taef.server.persistence.ResourceReservationEntity;
 import com.taef.server.persistence.ResourceReservationRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +38,10 @@ public class ResourceManagerImpl implements ResourceManager {
     private final ResourceReservationRepository resourceReservationRepository;
     private final Duration defaultLeaseTtl;
 
+    @Autowired
     public ResourceManagerImpl(ResourceRepository resourceRepository,
                                ResourceReservationRepository resourceReservationRepository,
-                               @org.springframework.beans.factory.annotation.Value("${taef.resource.default-lease-ttl:60s}") Duration defaultLeaseTtl) {
+                               @Value("${taef.resource.default-lease-ttl:60s}") Duration defaultLeaseTtl) {
         this.resourceRepository = resourceRepository;
         this.resourceReservationRepository = resourceReservationRepository;
         this.defaultLeaseTtl = defaultLeaseTtl != null ? defaultLeaseTtl : Duration.ofSeconds(60);
