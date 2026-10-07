@@ -2,20 +2,22 @@
 
 ## Project Overview
 - **Project Name**: TAEF (Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery)
-- **Status**: Initialized (Phases 0–6.1 historical baseline complete; Phase 7 pending)
+- **Status**: Phase 7 Complete (Phases 0–7 complete; Phase 8 pending)
 - **Current Milestone**: v1.0 — Production-Ready Autonomous Recovery Lifecycle
-- **Active Phase**: Phase 7 (Reservation Lease TTL & Expiration Management)
-- **Baseline Test Suite**: 146/146 tests passing (88 `taef-core`, 58 `taef-server`, 0 `taef-simulator`)
+- **Active Phase**: Phase 8 (Stuck Transaction Detection & Retry Policy)
+- **Baseline Test Suite**: 150/150 tests passing (88 `taef-core`, 62 `taef-server`, 0 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 7
-- **Task**: Planning complete (3 plans generated across 3 waves)
-- **Status**: Ready for execution
+- **Phase**: Phase 7 Complete
+- **Task**: Verification complete
+- **Status**: Phase 7 closed; ready for Phase 8
 
 ## Next Steps
-1. `/execute 7` — Execute Phase 7 plans
+1. `/discuss-phase 8` or `/plan 8` — Plan Phase 8 (Stuck Transaction Detection & Retry Policy)
 
 ## Last Session Summary
-- Initialized GSD project structure following codebase mapping.
-- Finalized Phase 7 discussion and requirements in `.gsd/DECISIONS.md`.
-- Formulated and verified 3 execution plans in `.gsd/phases/7/` (Plans 7.1, 7.2, 7.3).
+- Implemented `EXPIRED` status on `ReservationStatus` and extended `ResourceManager` with lease methods.
+- Implemented atomic native queries in `ResourceReservationRepository` and `ResourceRepository`.
+- Implemented full lease lifecycle, opportunistic takeover, renewal, and bulk reclamation in `ResourceManagerImpl`.
+- Added 4 integration tests in `ResourceManagerImplIT` validating lease expiration, renewal, takeover, and bulk reclamation.
+- Ran clean test suite: 150/150 tests passing (zero regressions).
