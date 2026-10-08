@@ -18,4 +18,11 @@ server:
 taef:
   resource:
     default-lease-ttl: 60s
+  recovery:
+    stuck-threshold: 30s
+    max-attempts: 3
+    initial-backoff: 2s
+    backoff-multiplier: 2.0
+    max-backoff: 30s
+
 
