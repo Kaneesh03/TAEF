@@ -2,22 +2,23 @@
 
 ## Project Overview
 - **Project Name**: TAEF (Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery)
-- **Status**: Phase 7 Complete (Phases 0–7 complete; Phase 8 pending)
+- **Status**: Phase 8 Complete (Phases 0–8 complete; Phase 9 pending)
 - **Current Milestone**: v1.0 — Production-Ready Autonomous Recovery Lifecycle
-- **Active Phase**: Phase 8 (Stuck Transaction Detection & Retry Policy)
-- **Baseline Test Suite**: 150/150 tests passing (88 `taef-core`, 62 `taef-server`, 0 `taef-simulator`)
+- **Active Phase**: Phase 9 (Background Recovery Worker & Autonomous Pipeline)
+- **Baseline Test Suite**: 160/160 tests passing (93 `taef-core`, 67 `taef-server`, 0 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 8 (Stuck Transaction Detection & Retry Policy)
-- **Task**: Planning complete (4 plans generated across 3 waves)
-- **Status**: Ready for execution
+- **Phase**: Phase 8 Complete
+- **Task**: Verification complete
+- **Status**: Phase 8 closed; ready for Phase 9
 
 ## Next Steps
-1. `/execute 8` — Execute Phase 8 plans
+1. `/discuss-phase 9` or `/plan 9` — Plan Phase 9 (Background Recovery Worker & Autonomous Pipeline)
 
 ## Last Session Summary
-- Implemented `EXPIRED` status on `ReservationStatus` and extended `ResourceManager` with lease methods.
-- Implemented atomic native queries in `ResourceReservationRepository` and `ResourceRepository`.
-- Implemented full lease lifecycle, opportunistic takeover, renewal, and bulk reclamation in `ResourceManagerImpl`.
-- Added 4 integration tests in `ResourceManagerImplIT` validating lease expiration, renewal, takeover, and bulk reclamation.
-- Ran clean test suite: 150/150 tests passing (zero regressions).
+- Implemented `RecoveryRetryPolicy` and `ExponentialBackoffRetryPolicy` in `taef-core` with 5 unit tests.
+- Created Flyway migration `V2__add_retry_metadata.sql` and mapped `retryCount` and `nextRetryAt` on `TransactionEntity`.
+- Added atomic detection, exhaustion, and safe claiming queries in `TransactionRepository`.
+- Implemented `StuckTransactionDetector` service managing detection, backoff scheduling, and automatic escalation to `MANUAL_ESCALATION`.
+- Added 5 Testcontainers integration tests in `StuckTransactionDetectorIT` verifying eligibility, atomic claim exclusivity, and escalation.
+- Ran clean test suite: 160/160 tests passing across all modules (zero regressions).
