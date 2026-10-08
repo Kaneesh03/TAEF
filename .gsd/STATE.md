@@ -8,12 +8,12 @@
 - **Baseline Test Suite**: 150/150 tests passing (88 `taef-core`, 62 `taef-server`, 0 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 7 Complete
-- **Task**: Verification complete
-- **Status**: Phase 7 closed; ready for Phase 8
+- **Phase**: Phase 8 (Stuck Transaction Detection & Retry Policy)
+- **Task**: Planning complete (4 plans generated across 3 waves)
+- **Status**: Ready for execution
 
 ## Next Steps
-1. `/discuss-phase 8` or `/plan 8` — Plan Phase 8 (Stuck Transaction Detection & Retry Policy)
+1. `/execute 8` — Execute Phase 8 plans
 
 ## Last Session Summary
 - Implemented `EXPIRED` status on `ReservationStatus` and extended `ResourceManager` with lease methods.
