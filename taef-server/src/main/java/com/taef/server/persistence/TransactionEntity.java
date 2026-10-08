@@ -33,15 +33,27 @@ public class TransactionEntity {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    @Column(name = "retry_count", nullable = false)
+    private int retryCount = 0;
+
+    @Column(name = "next_retry_at")
+    private Instant nextRetryAt;
+
     public TransactionEntity() {
     }
 
     public TransactionEntity(UUID transactionId, String orderId, TransactionState currentState, Instant createdAt, Instant updatedAt) {
+        this(transactionId, orderId, currentState, createdAt, updatedAt, 0, null);
+    }
+
+    public TransactionEntity(UUID transactionId, String orderId, TransactionState currentState, Instant createdAt, Instant updatedAt, int retryCount, Instant nextRetryAt) {
         this.transactionId = transactionId;
         this.orderId = orderId;
         this.currentState = currentState;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
+        this.retryCount = retryCount;
+        this.nextRetryAt = nextRetryAt;
     }
 
     public UUID getTransactionId() {
@@ -82,6 +94,22 @@ public class TransactionEntity {
 
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public int getRetryCount() {
+        return retryCount;
+    }
+
+    public void setRetryCount(int retryCount) {
+        this.retryCount = retryCount;
+    }
+
+    public Instant getNextRetryAt() {
+        return nextRetryAt;
+    }
+
+    public void setNextRetryAt(Instant nextRetryAt) {
+        this.nextRetryAt = nextRetryAt;
     }
 
     @Override
