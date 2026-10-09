@@ -76,6 +76,18 @@ class RecoveryExecutionEndpointIT {
     @Autowired
     private EvidenceSourceRepository evidenceSourceRepository;
 
+    @Autowired
+    private com.taef.server.persistence.ResourceReservationRepository resourceReservationRepository;
+
+    @Autowired
+    private com.taef.server.persistence.ResourceRepository resourceRepository;
+
+    @org.junit.jupiter.api.BeforeEach
+    void cleanUp() {
+        resourceReservationRepository.deleteAll();
+        resourceRepository.deleteAll();
+    }
+
     private String baseUrl() {
         return "http://localhost:" + port + "/transactions";
     }

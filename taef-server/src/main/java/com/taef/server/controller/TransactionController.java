@@ -6,6 +6,7 @@ import com.taef.core.model.Evidence;
 import com.taef.core.model.FusionResult;
 import com.taef.core.model.ReportedState;
 import com.taef.core.model.TransactionState;
+import com.taef.core.model.ReconciliationStatus;
 import com.taef.core.model.RecoveryDecision;
 import com.taef.core.model.RecoveryDecisionType;
 import com.taef.core.model.RecoveryExecutionResult;
@@ -13,6 +14,7 @@ import com.taef.core.model.RecoveryExecutionStatus;
 import com.taef.server.engine.EvidenceFusionService;
 import com.taef.server.engine.RecoveryDecisionService;
 import com.taef.server.engine.RecoveryExecutionService;
+import com.taef.server.engine.ResourceReconciliationService;
 import com.taef.server.persistence.TransactionEntity;
 import com.taef.server.persistence.TransactionEventEntity;
 import com.taef.server.persistence.TransactionEventRepository;
@@ -43,6 +45,7 @@ public class TransactionController {
     private final EvidenceFusionService evidenceFusionService;
     private final RecoveryDecisionService recoveryDecisionService;
     private final RecoveryExecutionService recoveryExecutionService;
+    private final ResourceReconciliationService resourceReconciliationService;
 
     public TransactionController(TransactionCoordinator transactionCoordinator,
                                  TransactionRepository transactionRepository,
@@ -50,7 +53,8 @@ public class TransactionController {
                                  EvidenceCollector evidenceCollector,
                                  EvidenceFusionService evidenceFusionService,
                                  RecoveryDecisionService recoveryDecisionService,
-                                 RecoveryExecutionService recoveryExecutionService) {
+                                 RecoveryExecutionService recoveryExecutionService,
+                                 ResourceReconciliationService resourceReconciliationService) {
         this.transactionCoordinator = transactionCoordinator;
         this.transactionRepository = transactionRepository;
         this.transactionEventRepository = transactionEventRepository;
@@ -58,6 +62,7 @@ public class TransactionController {
         this.evidenceFusionService = evidenceFusionService;
         this.recoveryDecisionService = recoveryDecisionService;
         this.recoveryExecutionService = recoveryExecutionService;
+        this.resourceReconciliationService = resourceReconciliationService;
     }
 
     @PostMapping
@@ -175,6 +180,20 @@ public class TransactionController {
         ));
     }
 
+    @PostMapping("/{id}/reconcile")
+    public ResponseEntity<ReconciliationResponse> reconcile(@PathVariable("id") String id) {
+        ResourceReconciliationService.ReconciliationExecutionResult result =
+                resourceReconciliationService.reconcile(id);
+        return ResponseEntity.ok(new ReconciliationResponse(
+                result.transactionId(),
+                result.stateBefore(),
+                result.stateAfter(),
+                result.status(),
+                result.reservationsProcessed(),
+                result.message()
+        ));
+    }
+
     public record CreateTransactionRequest(String orderId, List<String> resourceIds) {}
 
     public record CreateTransactionResponse(String transactionId, TransactionState state) {}
@@ -237,5 +256,14 @@ public class TransactionController {
             String reason,
             boolean applied,
             boolean idempotent
+    ) {}
+
+    public record ReconciliationResponse(
+            String transactionId,
+            TransactionState stateBefore,
+            TransactionState stateAfter,
+            ReconciliationStatus status,
+            int reservationsProcessed,
+            String message
     ) {}
 }

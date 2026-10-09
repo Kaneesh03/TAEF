@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.List;
+import com.taef.core.engine.ResourceManager;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 
@@ -20,11 +21,14 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
 
     private final TransactionRepository transactionRepository;
     private final TransactionEventRepository transactionEventRepository;
+    private final ResourceManager resourceManager;
 
     public TransactionCoordinatorImpl(TransactionRepository transactionRepository,
-                                    TransactionEventRepository transactionEventRepository) {
+                                    TransactionEventRepository transactionEventRepository,
+                                    ResourceManager resourceManager) {
         this.transactionRepository = transactionRepository;
         this.transactionEventRepository = transactionEventRepository;
+        this.resourceManager = resourceManager;
     }
 
     @Override
@@ -50,6 +54,13 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
                 now
         );
         transactionEventRepository.save(event);
+
+        if (resourceManager != null && resourceIds != null && !resourceIds.isEmpty()) {
+            String txIdStr = transactionId.toString();
+            for (String resId : resourceIds) {
+                resourceManager.reserve(resId, txIdStr);
+            }
+        }
 
         return transactionId.toString();
     }

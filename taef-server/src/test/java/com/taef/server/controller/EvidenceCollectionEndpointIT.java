@@ -1,11 +1,6 @@
 package com.taef.server.controller;
 
 import com.taef.core.engine.TransactionCoordinator;
-import com.taef.core.model.ReportedState;
-import com.taef.core.model.TransactionState;
-import com.taef.server.evidence.EvidenceCollectorImpl;
-import com.taef.server.persistence.EvidenceEntity;
-import com.taef.server.persistence.EvidenceRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,9 +48,6 @@ class EvidenceCollectionEndpointIT {
 
     @Autowired
     private TransactionCoordinator transactionCoordinator;
-
-    @Autowired
-    private EvidenceRepository evidenceRepository;
 
     private String baseUrl() {
         return "http://localhost:" + port + "/transactions";

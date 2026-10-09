@@ -23,4 +23,10 @@ public class GlobalExceptionHandler {
         String message = (ex.getMessage() != null && !ex.getMessage().isBlank()) ? ex.getMessage() : "transaction not found";
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", message));
     }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Map<String, String>> handleIllegalStateException(IllegalStateException ex) {
+        String message = ex.getMessage() != null ? ex.getMessage() : "Illegal state";
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", message));
+    }
 }

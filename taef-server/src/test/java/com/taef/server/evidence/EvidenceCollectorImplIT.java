@@ -49,9 +49,6 @@ class EvidenceCollectorImplIT {
     private EvidenceCollectorImpl evidenceCollector;
 
     @Autowired
-    private EvidenceSourceRegistry registry;
-
-    @Autowired
     private EvidenceRepository evidenceRepository;
 
     @Autowired

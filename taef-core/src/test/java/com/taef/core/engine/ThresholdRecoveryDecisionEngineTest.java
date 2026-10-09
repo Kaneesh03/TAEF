@@ -6,8 +6,6 @@ import com.taef.core.model.RecoveryDecisionType;
 import com.taef.core.model.ReportedState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Collections;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

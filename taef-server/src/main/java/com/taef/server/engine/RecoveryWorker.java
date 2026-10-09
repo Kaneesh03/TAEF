@@ -46,7 +46,7 @@ public class RecoveryWorker {
         this.batchSize = batchSize > 0 ? batchSize : 10;
     }
 
-    @Scheduled(fixedDelayString = "${taef.recovery.worker.interval:5s}")
+    @Scheduled(fixedDelayString = "${taef.recovery.worker.interval:5000}")
     public void scheduledSweep() {
         if (!enabled) {
             log.trace("Recovery worker scheduled sweep skipped: worker is disabled");
