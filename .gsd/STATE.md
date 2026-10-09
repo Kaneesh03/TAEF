@@ -8,12 +8,12 @@
 - **Baseline Test Suite**: 160/160 tests passing (93 `taef-core`, 67 `taef-server`, 0 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 8 Complete
-- **Task**: Verification complete
-- **Status**: Phase 8 closed; ready for Phase 9
+- **Phase**: Phase 9 (Background Recovery Worker & Autonomous Pipeline)
+- **Task**: Planning complete (4 plans across 4 waves)
+- **Status**: Ready for execution
 
 ## Next Steps
-1. `/discuss-phase 9` or `/plan 9` — Plan Phase 9 (Background Recovery Worker & Autonomous Pipeline)
+1. `/execute 9` — Execute Phase 9 plans
 
 ## Last Session Summary
 - Implemented `RecoveryRetryPolicy` and `ExponentialBackoffRetryPolicy` in `taef-core` with 5 unit tests.
