@@ -35,6 +35,7 @@ public class AutonomousRecoveryPipeline {
     private final ResourceReconciliationService resourceReconciliationService;
     private final TransactionRepository transactionRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public AutonomousRecoveryPipeline(
             EvidenceCollector evidenceCollector,
             RecoveryExecutionService recoveryExecutionService,

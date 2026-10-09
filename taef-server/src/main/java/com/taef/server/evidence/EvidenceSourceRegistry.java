@@ -71,4 +71,11 @@ public class EvidenceSourceRegistry {
     public int size() {
         return sources.size();
     }
+
+    /**
+     * Clears all registered sources.
+     */
+    public void clear() {
+        sources.clear();
+    }
 }
