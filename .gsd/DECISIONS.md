@@ -86,3 +86,51 @@
 - Zero modifications to Phase 3 fusion math, Phase 4 decision policy, Phase 5 orchestrator, Phase 6 reconciliation, or Phase 7 lease lifecycle.
 - Zero regressions: Preserve 150/150 passing test baseline; all new Phase 8 tests add to this suite.
 
+---
+
+## Phase 9 Decisions — Background Recovery Worker & Autonomous Pipeline
+
+**Date:** 2026-10-09
+
+### Scope & Architecture
+- **Pipeline Architecture (Option A)**:
+  - Create a dedicated `AutonomousRecoveryPipeline` service orchestrating the recovery stages in order:
+    1. Collect fresh evidence (`EvidenceCollector.collect(txId)`)
+    2. Fuse evidence (`EvidenceFusionService.fuseTransactionEvidence(txId)`)
+    3. Evaluate recovery decision (`RecoveryDecisionService.evaluateRecoveryDecision(txId)`)
+    4. Execute recovery decision (`RecoveryExecutionService.executeRecovery(txId)`)
+    5. Reconcile resources (`ResourceReconciliationService.reconcile(txId)`) when the decision outcome is terminal or applicable (`VERIFIED_SUCCESS` -> `COMPLETED`, `VERIFIED_FAILURE` -> `COMPENSATED`).
+  - `RecoveryWorker` focuses strictly on scheduling, candidate discovery, bounded batch claiming, housekeeping, and error isolation without duplicating pipeline execution logic.
+- **Scheduling & Control**:
+  - Use Spring `@Scheduled` with configurable interval `taef.recovery.worker.interval` (default `5s`).
+  - Add feature toggle `taef.recovery.worker.enabled` (default `false` in base/test configuration, `true` in demo/production configuration).
+  - Provide a public synchronous method `int runRecoveryCycle()` on `RecoveryWorker` for deterministic integration testing and manual invocation.
+- **Batch Sizing & Claiming Safety**:
+  - Configurable `taef.recovery.worker.batch-size` (default `10`).
+  - Worker only claims candidates up to the batch limit immediately before pipeline execution, avoiding claiming candidates that cannot be processed in the current cycle.
+  - Zero double-increment of `retry_count`: claiming atomically advances backoff and increments attempt count via PostgreSQL conditional update under `READ_COMMITTED`.
+- **Housekeeping in Every Cycle**:
+  - Each cycle executes two housekeeping tasks in addition to candidate processing:
+    1. Retry-exhaustion escalation: `StuckTransactionDetector.escalateExhaustedTransactions()`
+    2. Expired-lease reclamation: `ResourceManager.reclaimExpired()`
+  - Housekeeping tasks and candidate processing are isolated with independent try-catch blocks so a failure in one does not abort the other.
+- **Database & Transaction Boundaries**:
+  - Do NOT hold an open database transaction across the full autonomous pipeline or external evidence HTTP calls.
+  - `AutonomousRecoveryPipeline.processTransaction()` is non-transactional; each stage (`collect`, `executeRecovery`, `reconcile`) manages its own granular `@Transactional` scope.
+- **Per-Transaction Exception Isolation**:
+  - Worker catches and logs unexpected errors per candidate with transaction ID and stage context.
+  - Processing proceeds to subsequent candidates. Failed attempts do not falsely alter terminal status and leave the transaction eligible for retry after backoff expires.
+- **End-to-End Test Suite**:
+  - Testcontainers-backed integration tests covering:
+    1. Autonomous success (`IN_DOUBT` -> `VERIFIED_SUCCESS` -> reservations committed -> `COMPLETED`).
+    2. Autonomous failure (`IN_DOUBT` -> `VERIFIED_FAILURE` -> reservations released -> `COMPENSATED`).
+    3. Inconclusive retries respecting backoff and max attempts, culminating in `MANUAL_ESCALATION`.
+    4. Per-transaction error isolation and idempotency across repeated cycles.
+    5. Disabled worker toggle, batch-size enforcement, and autonomous expired-lease reclamation.
+- **Preservation & Invariants**:
+  - Pure Java in `taef-core`: zero framework dependencies.
+  - Zero modifications to Phase 3 fusion math, Phase 4 decision policies, Phase 5 orchestrator, Phase 6 reconciliation, or Phase 7 lease rules.
+  - Preserve all 160 passing tests across all modules.
+  - Generate comprehensive phase learning document `docs/PHASE_9_LEARNING.md`.
+
+
