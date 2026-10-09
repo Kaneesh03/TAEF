@@ -24,5 +24,9 @@ taef:
     initial-backoff: 2s
     backoff-multiplier: 2.0
     max-backoff: 30s
+    worker:
+      enabled: false
+      interval: 5s
+      batch-size: 10
 
 

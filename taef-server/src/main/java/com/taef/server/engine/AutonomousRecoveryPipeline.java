@@ -47,6 +47,16 @@ public class AutonomousRecoveryPipeline {
     }
 
     /**
+     * Protected no-arg constructor for test doubles and subclassing.
+     */
+    protected AutonomousRecoveryPipeline() {
+        this.evidenceCollector = null;
+        this.recoveryExecutionService = null;
+        this.resourceReconciliationService = null;
+        this.transactionRepository = null;
+    }
+
+    /**
      * Executes the autonomous recovery pipeline for a given transaction.
      *
      * @param transactionId unique transaction identifier
