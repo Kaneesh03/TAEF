@@ -77,5 +77,13 @@ public interface ResourceReservationRepository extends JpaRepository<ResourceRes
             "WHERE resource_id = :resourceId AND status = 'RESERVED' AND expires_at < :now",
             nativeQuery = true)
     int expireSpecificReservation(@Param("resourceId") String resourceId, @Param("now") Instant now);
+
+    long countByStatus(String status);
+
+    @Query("SELECT COUNT(r) FROM ResourceReservationEntity r WHERE r.status = 'RESERVED' AND (r.expiresAt IS NULL OR r.expiresAt >= :now)")
+    long countActiveReserved(@Param("now") Instant now);
+
+    @Query("SELECT COUNT(r) FROM ResourceReservationEntity r WHERE r.status = 'RESERVED' AND r.expiresAt < :now")
+    long countExpiredReserved(@Param("now") Instant now);
 }
 

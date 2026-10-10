@@ -1,8 +1,11 @@
 package com.taef.server.engine;
 
 import com.taef.core.engine.ResourceManager;
+import com.taef.core.model.TransactionState;
+import com.taef.server.observability.RecoveryMetricsRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -30,6 +33,7 @@ public class RecoveryWorker {
     private final StuckTransactionDetector stuckTransactionDetector;
     private final AutonomousRecoveryPipeline autonomousRecoveryPipeline;
     private final ResourceManager resourceManager;
+    private final RecoveryMetricsRegistry metricsRegistry;
     private final boolean enabled;
     private final int batchSize;
 
@@ -39,9 +43,21 @@ public class RecoveryWorker {
             ResourceManager resourceManager,
             @Value("${taef.recovery.worker.enabled:false}") boolean enabled,
             @Value("${taef.recovery.worker.batch-size:10}") int batchSize) {
+        this(stuckTransactionDetector, autonomousRecoveryPipeline, resourceManager, new RecoveryMetricsRegistry(), enabled, batchSize);
+    }
+
+    @Autowired
+    public RecoveryWorker(
+            StuckTransactionDetector stuckTransactionDetector,
+            AutonomousRecoveryPipeline autonomousRecoveryPipeline,
+            ResourceManager resourceManager,
+            RecoveryMetricsRegistry metricsRegistry,
+            @Value("${taef.recovery.worker.enabled:false}") boolean enabled,
+            @Value("${taef.recovery.worker.batch-size:10}") int batchSize) {
         this.stuckTransactionDetector = Objects.requireNonNull(stuckTransactionDetector, "stuckTransactionDetector must not be null");
         this.autonomousRecoveryPipeline = Objects.requireNonNull(autonomousRecoveryPipeline, "autonomousRecoveryPipeline must not be null");
         this.resourceManager = Objects.requireNonNull(resourceManager, "resourceManager must not be null");
+        this.metricsRegistry = metricsRegistry != null ? metricsRegistry : new RecoveryMetricsRegistry();
         this.enabled = enabled;
         this.batchSize = batchSize > 0 ? batchSize : 10;
     }
@@ -62,6 +78,7 @@ public class RecoveryWorker {
      * @return summary of work executed during this cycle
      */
     public RecoveryCycleResult runRecoveryCycle() {
+        long startTime = System.currentTimeMillis();
         log.info("Starting recovery worker cycle (batchSize={})", batchSize);
 
         // Step 1: Housekeeping — Reclaim expired leases
@@ -71,6 +88,7 @@ public class RecoveryWorker {
             if (reclaimedLeases > 0) {
                 log.info("Housekeeping: Reclaimed {} expired resource lease(s)", reclaimedLeases);
             }
+            metricsRegistry.recordExpiredLeasesReclaimed(reclaimedLeases);
         } catch (Exception e) {
             log.error("Housekeeping: Failed to reclaim expired resource leases: {}", e.getMessage(), e);
         }
@@ -82,6 +100,7 @@ public class RecoveryWorker {
             if (escalatedTransactions > 0) {
                 log.info("Housekeeping: Escalated {} exhausted transaction(s) to MANUAL_ESCALATION", escalatedTransactions);
             }
+            metricsRegistry.recordExhaustedTransactionsEscalated(escalatedTransactions);
         } catch (Exception e) {
             log.error("Housekeeping: Failed to escalate exhausted transactions: {}", e.getMessage(), e);
         }
@@ -92,6 +111,8 @@ public class RecoveryWorker {
             stuckIds = stuckTransactionDetector.detectStuckTransactions();
         } catch (Exception e) {
             log.error("Failed to query stuck transactions: {}", e.getMessage(), e);
+            long durationMs = System.currentTimeMillis() - startTime;
+            metricsRegistry.recordCycleExecution(0, 0, 1, durationMs);
             return new RecoveryCycleResult(0, 0, 0, reclaimedLeases, escalatedTransactions);
         }
 
@@ -100,6 +121,7 @@ public class RecoveryWorker {
 
         int candidatesClaimed = 0;
         int candidatesProcessed = 0;
+        int candidatesFailed = 0;
 
         // Step 4: Atomic Claiming & Pipeline Invocation with per-candidate exception isolation
         for (UUID txId : batch) {
@@ -111,23 +133,42 @@ public class RecoveryWorker {
                 }
 
                 candidatesClaimed++;
+                metricsRegistry.incrementRetriesScheduled();
+                metricsRegistry.incrementRecoveriesAttempted();
                 log.info("Claimed candidate {} for recovery; starting pipeline execution", txId);
 
                 AutonomousRecoveryPipeline.RecoveryPipelineResult result =
                         autonomousRecoveryPipeline.processTransaction(txId.toString());
 
-                candidatesProcessed++;
+                if (result.success()) {
+                    candidatesProcessed++;
+                    if (result.stateAfter() == TransactionState.COMPLETED) {
+                        metricsRegistry.incrementRecoveriesCompleted();
+                    } else if (result.stateAfter() == TransactionState.COMPENSATED) {
+                        metricsRegistry.incrementRecoveriesCompensated();
+                    }
+                } else {
+                    candidatesFailed++;
+                    if (result.stateAfter() == TransactionState.MANUAL_ESCALATION) {
+                        metricsRegistry.incrementRecoveriesEscalated();
+                    }
+                }
+
                 log.info("Pipeline completed for transaction {}: success={}, outcomeState={}, status={}",
                         txId, result.success(), result.stateAfter(), result.executionStatus());
 
             } catch (Exception e) {
+                candidatesFailed++;
                 // Per-transaction error isolation: one candidate failure never aborts other candidates in batch
                 log.error("Unhandled error processing recovery candidate {}: {}", txId, e.getMessage(), e);
             }
         }
 
-        log.info("Completed recovery worker cycle: detected={}, claimed={}, processed={}, reclaimedLeases={}, escalated={}",
-                candidatesDetected, candidatesClaimed, candidatesProcessed, reclaimedLeases, escalatedTransactions);
+        long durationMs = System.currentTimeMillis() - startTime;
+        metricsRegistry.recordCycleExecution(candidatesClaimed, candidatesProcessed, candidatesFailed, durationMs);
+
+        log.info("Completed recovery worker cycle: detected={}, claimed={}, processed={}, failed={}, durationMs={}, reclaimedLeases={}, escalated={}",
+                candidatesDetected, candidatesClaimed, candidatesProcessed, candidatesFailed, durationMs, reclaimedLeases, escalatedTransactions);
 
         return new RecoveryCycleResult(
                 candidatesDetected,
@@ -144,6 +185,10 @@ public class RecoveryWorker {
 
     public int getBatchSize() {
         return batchSize;
+    }
+
+    public RecoveryMetricsRegistry getMetricsRegistry() {
+        return metricsRegistry;
     }
 
     public record RecoveryCycleResult(
