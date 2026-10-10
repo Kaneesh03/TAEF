@@ -3,6 +3,7 @@
 # ADR Index
 - [ADR-001: Historical Preservation of Phases 0–6.1](#adr-001-historical-preservation-of-phases-061)
 - [ADR-002: Autonomous Recovery Lifecycle Architecture (Phases 7–10)](#adr-002-autonomous-recovery-lifecycle-architecture-phases-710)
+- [ADR-003: Operational Observability, Diagnostics, and Demonstration Suite (Phase 10)](#adr-003-operational-observability-diagnostics-and-demonstration-suite-phase-10)
 
 ---
 
@@ -132,5 +133,84 @@
   - Zero modifications to Phase 3 fusion math, Phase 4 decision policies, Phase 5 orchestrator, Phase 6 reconciliation, or Phase 7 lease rules.
   - Preserve all 160 passing tests across all modules.
   - Generate comprehensive phase learning document `docs/PHASE_9_LEARNING.md`.
+
+---
+
+## ADR-003: Operational Observability, Diagnostics, and Demonstration Suite (Phase 10)
+- **Status**: Accepted
+- **Date**: 2026-10-10
+- **Context**: Autonomous background recovery must be observable by operators and SREs. Traditional distributed systems introduce heavyweight external infrastructure (Prometheus, Grafana, OpenTelemetry, Redis) that creates complex runtime dependencies and violates TAEF's lightweight middleware invariants. In addition, end-to-end recovery scenarios need deterministic demonstration and verification across transient success, permanent failure compensation, and ambiguous conflict escalation.
+- **Decision**: 
+  1. Implement a thread-safe, in-memory `RecoveryMetricsRegistry` alongside native read-only REST diagnostic endpoints (`/diagnostics/worker`, `/diagnostics/metrics`, `/diagnostics/leases`).
+  2. Implement a consolidated audit timeline endpoint (`GET /transactions/{id}/audit`) reusing existing PostgreSQL records (`transactions`, `transaction_events`, `evidence`, `resource_reservations`) without adding a new Flyway migration or schema changes. Compute latest fusion belief and decision snapshots on-the-fly deterministically from persisted evidence observations.
+  3. Implement an interactive demonstration controller (`POST /demo/scenarios/{scenarioName}`) gated behind `taef.demo.enabled: false` (default disabled), backed by comprehensive Testcontainers integration tests (`DemonstrationScenarioIT`).
+- **Consequences**: TAEF achieves complete operational observability and diagnostic queryability with zero external infrastructure, zero database schema bloat, zero secret leaks, and full backward compatibility.
+
+---
+
+## Phase 10 Decisions — Operational Observability & Demonstration Suite
+
+**Date:** 2026-10-10
+
+### 1. Metrics Architecture (Option A)
+- **Thread-safe in-memory `RecoveryMetricsRegistry`**:
+  - Track atomic counters for:
+    - `recoveriesAttempted`: Count of candidates whose processing was initiated in a recovery cycle.
+    - `recoveriesCompleted`: Count of transactions successfully transitioned to `COMPLETED` (commit + reservations committed).
+    - `recoveriesCompensated`: Count of transactions successfully transitioned to `COMPENSATED` (abort + reservations released/cancelled).
+    - `recoveriesEscalated`: Count of transactions transitioned to `MANUAL_ESCALATION` (due to decision policy or retry exhaustion).
+    - `retriesScheduled`: Count of candidate retry claims granted.
+    - `expiredLeasesReclaimed`: Exact count of expired reservations actually reclaimed and returned to `AVAILABLE` in housekeeping.
+    - `exhaustedTransactionsEscalated`: Exact count of retry-exhausted transactions transitioned to `MANUAL_ESCALATION` in housekeeping.
+    - `lastCycleTimestamp`: Instant when the last recovery cycle finished.
+    - `lastSuccessfulCycleTimestamp`: Instant when the last fully successful recovery cycle finished.
+    - `lastCycleDurationMs`: Execution duration of the last recovery cycle in milliseconds.
+    - `lastCycleStatus`: `SUCCESS`, `PARTIAL_FAILURE`, or `FAILURE`.
+    - `lastCycleCandidatesCount`: Number of candidates claimed in the last cycle.
+    - `lastCycleSuccessCount`: Number of candidates successfully resolved in the last cycle.
+    - `lastCycleFailureCount`: Number of candidates that failed in the last cycle.
+  - Distinguish fully successful worker cycles from partially failed cycles.
+  - Document that counters reset on application restart. No `recovery_cycles` table or external metric infrastructure.
+
+### 2. Diagnostics Endpoints (Read-Only)
+- `GET /diagnostics/worker`:
+  - Reports worker configuration (`enabled`, `interval`, `batchSize`) and last cycle execution summary (`status`, `timestamp`, `durationMs`, `candidatesCount`, `successCount`, `failureCount`).
+- `GET /diagnostics/metrics`:
+  - Returns a consistent snapshot of cumulative recovery, retry, escalation, and reconciliation counters.
+- `GET /diagnostics/leases`:
+  - Returns current reservation statistics grouped by status (`RESERVED`, `COMMITTED`, `RELEASED`, `EXPIRED`, `CANCELLED`) and active lease counts.
+- **Safety**: Endpoints are strictly read-only and never trigger recovery cycles. No secrets or sensitive configuration values exposed.
+
+### 3. Consolidated Audit Timeline (`GET /transactions/{id}/audit`)
+- **Zero Schema Change**: Reuses existing PostgreSQL records (`transactions`, `transaction_events`, `evidence`, `resource_reservations`).
+- **Response Structure**:
+  - `transaction`: Core header (`transactionId`, `orderId`, `status`, `retryCount`, `createdAt`, `updatedAt`).
+  - `timeline`: Chronological array of audit entries ordered by timestamp with deterministic tie-breakers:
+    - `TRANSACTION_CREATED`
+    - `RESOURCE_RESERVED`
+    - `EVIDENCE_OBSERVED`
+    - `STATE_TRANSITION`
+  - `latestFusion`: Deterministic fusion belief distribution ($Bel(\text{COMMIT})$, $Bel(\text{ABORT})$, $m(\Theta)$, etc.) calculated from persisted `EvidenceEntity` rows. Clearly labeled as a derived result from recorded evidence.
+  - `latestDecision`: Deterministic recovery decision type, confidence score, and rationale evaluated from the fusion result.
+  - `reservations`: Current list of associated resource reservations with resource ID, status, and lease timestamps.
+- Returns 404 for non-existent transactions. Explicitly represents missing fusion/decision results when no evidence exists rather than fabricating data.
+
+### 4. Demonstration Suite & Demo API
+- **Interactive Demo Controller (`POST /demo/scenarios/{scenarioName}`)**:
+  - Gated behind `taef.demo.enabled: false` (default disabled; enabled only in local development or demo integration test configurations).
+  - Supported scenario names:
+    1. `transient-success`: Seeds in-doubt transaction with reserved resource, simulates participant recovery with unanimous commit evidence, runs autonomous pipeline, verifies state `COMPLETED` and reservation `COMMITTED`.
+    2. `permanent-failure`: Seeds in-doubt transaction with reserved resource, simulates participant recovery with unanimous abort evidence, runs autonomous pipeline, verifies state `COMPENSATED` and reservation `RELEASED`/resource `AVAILABLE`.
+    3. `conflicting-escalation`: Seeds in-doubt transaction with conflicting or insufficient evidence, runs autonomous pipeline, verifies backoff, retries, and escalation to `MANUAL_ESCALATION`.
+  - Reuses the existing `AutonomousRecoveryPipeline`, `RecoveryWorker`, and `EvidenceSourceRegistry` without duplicating business logic or exposing arbitrary state-transition controls.
+- **Automated Test Suite**:
+  - Testcontainers-backed integration test suite (`DemonstrationScenarioIT`, `DiagnosticsEndpointIT`, `TransactionAuditEndpointIT`) validating all 3 scenarios, metrics tracking, audit timeline ordering, and feature toggle security.
+
+### 5. Architectural Invariants & Constraints
+- Pure Java in `taef-core`: Zero framework dependencies.
+- Zero modifications to Phase 3 fusion math, Phase 4 decision policies, Phase 5 orchestrator, Phase 6 reconciliation, Phase 7 lease rules, or Phase 8 retry policies.
+- Preserve 100% of existing 176 tests.
+- Comprehensive learning guide authored in `docs/PHASE_10_LEARNING.md`.
+
 
 
