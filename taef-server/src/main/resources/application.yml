@@ -28,5 +28,7 @@ taef:
       enabled: false
       interval: 5000
       batch-size: 10
+  demo:
+    enabled: false
 
 
