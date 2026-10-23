@@ -212,5 +212,46 @@
 - Preserve 100% of existing 176 tests.
 - Comprehensive learning guide authored in `docs/PHASE_10_LEARNING.md`.
 
+---
+
+## ADR-004: E-Commerce Transaction-Recovery Middleware Extension (Phases 11–14)
+- **Status**: Accepted
+- **Date**: 2026-10-19
+- **Context**: Milestone v1.0 delivered a production-ready, autonomous recovery lifecycle engine. To demonstrate TAEF solving real-world distributed transaction recovery, TAEF is being extended into an e-commerce application where it acts as recovery middleware during distributed cart checkout.
+- **Decision**: 
+  1. Embed the e-commerce domain directly in `taef-server` (package `com.taef.server.ecommerce`) rather than creating a separate Gradle subproject. This preserves the single Spring Boot application context, unified Flyway migration chain (`V3__ecommerce_schema.sql`), and Testcontainers test setup.
+  2. Extend `taef-simulator` controllers with operational business endpoints (`POST /payment/charge`, `/inventory/reserve`, `/inventory/release`) alongside existing `GET/PUT /status` endpoints to enable realistic fault injection (network timeouts, payment declines, out-of-stock).
+  3. Correlate e-commerce inventory reservations directly with TAEF's `resource_reservations` and `resources` tables using the naming convention `resource_id = 'PRODUCT_' + productId`. This reuses TAEF's proven row-level lock concurrency, lease TTL expiration, and automated reconciliation without duplicate tables or code.
+  4. Seed 3–5 realistic e-commerce products with initial stock via Flyway migration `V3`.
+- **Consequences**: TAEF core remains 100% framework-independent. All 197 existing tests are preserved with zero modifications to fusion math or state machine logic.
+
+---
+
+## Phase 11 Decisions — E-Commerce Domain Foundation & Participant Operations
+
+**Date:** 2026-10-19
+
+### 1. Scope
+- Add Flyway migration `V3__ecommerce_schema.sql` defining `products`, `orders`, and `order_items` tables with initial product seeds.
+- Implement domain entities and JPA repositories in `taef-server`:
+  - `ProductEntity`, `OrderEntity`, `OrderItemEntity`
+  - `ProductRepository`, `OrderRepository`, `OrderItemRepository`
+- Extend `taef-simulator`:
+  - Add `POST /payment/charge` supporting amount, transactionId, and fault simulation flags (`NONE`, `TIMEOUT_AFTER_COMMIT`, `DECLINED`).
+  - Add `POST /inventory/reserve` and `POST /inventory/release` tracking simulated inventory stock and reservation status.
+  - Preserve existing `GET /{service}/{id}/status` and `PUT /{service}/{id}/status` contracts for full backward compatibility with Phase 0–10 tests.
+- Expose read-only catalog endpoint `GET /api/products` to fetch available products.
+
+### 2. Approach
+- **Direct Package Embedding**: Keep e-commerce code inside `taef-server` under `com.taef.server.ecommerce` to prevent subproject explosion.
+- **Resource Naming Invariant**: Prefix product stock reservation IDs as `PRODUCT_<productId>`.
+- **Preservation**: Preserve `V1__init.sql` and `V2__add_retry_metadata.sql` completely intact.
+
+### 3. Constraints & Validation
+- Keep `taef-core` framework-independent (no Spring/JPA dependencies).
+- Preserve 197/197 passing tests across all modules.
+- Add unit and integration tests validating product retrieval, order persistence, and simulator business operations.
+
+
 
 

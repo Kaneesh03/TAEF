@@ -39,3 +39,30 @@
 
 ## Milestone Summary
 - **Milestone v1.0: Production-Ready Autonomous Recovery Lifecycle** — ✅ **100% Complete** (10 Phases, 26 Test Suites, 197 Tests, 0 Regressions)
+
+---
+
+## Milestone v2.0: E-Commerce Transaction-Recovery Application
+
+### Phase 11: E-Commerce Domain Foundation & Participant Operations
+**Status**: 📋 Planned (Ready for Execution)  
+**Objective**: Establish the e-commerce database schema, domain models, product catalog, and extend participant simulators with realistic business operations and fault injection.  
+**Requirements**: REQ-01, REQ-07  
+**Deliverables**:
+- Flyway migration `V3__ecommerce_schema.sql` (products, orders, order_items tables + initial product seed)
+- Domain entities and repositories (`ProductEntity`, `OrderEntity`, `OrderItemEntity` in `taef-server`)
+- Extended simulator operations in `taef-simulator` (`POST /payment/charge`, `/inventory/reserve`, `/inventory/release` with fault toggles)
+- Read-only catalog API (`GET /api/products`)
+- Unit and Testcontainers integration tests verifying data models and simulator operations
+
+### Phase 12: Checkout Coordinator & TAEF Middleware Integration
+**Status**: ⬜ Planned  
+**Objective**: Build `CheckoutService` and API coordinating cart checkout with TAEF transaction lifecycle, resource reservations, and fault injection.
+
+### Phase 13: End-to-End E-Commerce Recovery Integration Suite
+**Status**: ⬜ Planned  
+**Objective**: Comprehensive Testcontainers integration tests validating normal checkout, lost-ACK recovery, and decline compensation.
+
+### Phase 14: Interactive E-Commerce & Recovery Dashboard Frontend
+**Status**: ⬜ Planned  
+**Objective**: Modern web interface showcasing storefront shopping, chaos injection toggles, and live recovery audit timeline visualization.

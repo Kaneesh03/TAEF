@@ -2,14 +2,18 @@
 
 ## Project Overview
 - **Project Name**: TAEF (Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery)
-- **Status**: Milestone v1.0 Complete! (All 10 Phases 0–10 complete)
-- **Current Milestone**: v1.0 — Production-Ready Autonomous Recovery Lifecycle (COMPLETED)
-- **Active Phase**: Phase 10 Complete
+- **Status**: Milestone v1.0 Complete; Starting Milestone v2.0 (E-Commerce Recovery Middleware)
+- **Current Milestone**: v2.0 — E-Commerce Transaction-Recovery Application
+- **Active Phase**: Phase 11 (E-Commerce Domain Foundation & Participant Operations)
 - **Baseline Test Suite**: 197/197 tests passing (93 `taef-core`, 104 `taef-server`, 0 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 10 (Operational Observability & Demonstration Suite) — COMPLETED
-- **Milestone v1.0**: 100% Complete
+- **Phase**: Phase 11 (E-Commerce Domain Foundation & Participant Operations)
+- **Status**: Planned (Ready for `/execute 11`)
+- **Plans**:
+  - `11-01-PLAN.md` (Wave 1): Database Schema (`V3__ecommerce_schema.sql`), JPA Domain Entities, Repositories, and Catalog API (`GET /api/products`)
+  - `11-02-PLAN.md` (Wave 1): Participant Simulator Extensions (`POST /payment/charge`, `/inventory/reserve`, `/order/create`) & Fault Toggles
+  - `11-03-PLAN.md` (Wave 2): Testcontainers Integration Testing & Full Regression Verification
 - **Regression Status**: Zero regressions across 197 automated tests
 
 ## Milestone v1.0 Achievements
