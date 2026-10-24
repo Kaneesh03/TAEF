@@ -4,17 +4,22 @@
 - **Project Name**: TAEF (Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery)
 - **Status**: Milestone v1.0 Complete; Starting Milestone v2.0 (E-Commerce Recovery Middleware)
 - **Current Milestone**: v2.0 — E-Commerce Transaction-Recovery Application
-- **Active Phase**: Phase 11 (E-Commerce Domain Foundation & Participant Operations)
-- **Baseline Test Suite**: 197/197 tests passing (93 `taef-core`, 104 `taef-server`, 0 `taef-simulator`)
+- **Active Phase**: Phase 12 (Checkout Coordinator & TAEF Middleware Integration)
+- **Baseline Test Suite**: 240/240 tests passing (93 `taef-core`, 122 `taef-server`, 25 `taef-simulator`)
 
 ## Current Position
-- **Phase**: Phase 11 (E-Commerce Domain Foundation & Participant Operations)
-- **Status**: Planned (Ready for `/execute 11`)
+- **Phase**: Phase 11 (E-Commerce Domain Foundation & Participant Operations) (completed)
+- **Status**: Verified (All 3 plans executed and verified)
 - **Plans**:
-  - `11-01-PLAN.md` (Wave 1): Database Schema (`V3__ecommerce_schema.sql`), JPA Domain Entities, Repositories, and Catalog API (`GET /api/products`)
-  - `11-02-PLAN.md` (Wave 1): Participant Simulator Extensions (`POST /payment/charge`, `/inventory/reserve`, `/order/create`) & Fault Toggles
-  - `11-03-PLAN.md` (Wave 2): Testcontainers Integration Testing & Full Regression Verification
-- **Regression Status**: Zero regressions across 197 automated tests
+  - `11-01-PLAN.md` (Wave 1): ✅ Complete (`11-01-SUMMARY.md`)
+  - `11-02-PLAN.md` (Wave 1): ✅ Complete (`11-02-SUMMARY.md`)
+  - `11-03-PLAN.md` (Wave 2): ✅ Complete (`11-03-SUMMARY.md`)
+- **Regression Status**: Zero regressions across 240 automated tests
+
+## Last Session Summary (Phase 11 Execution)
+- Wave 1 (Plan 11.1): Authored Flyway migration `V3__ecommerce_schema.sql` (products, orders, order_items tables, initial product seed, inventory invariant documentation block, and TAEF recovery lock resources `PRODUCT_<id>`), created JPA entities `ProductEntity`, `OrderEntity`, `OrderItemEntity`, and `OrderStatus`, implemented `ProductRepository`, `OrderRepository`, `OrderItemRepository`, `ProductService`, and `ProductController` (`GET /api/products`, `GET /api/products/{id}`), added 4 unit tests in `ProductServiceTest` and 3 unit tests in `ProductControllerTest`.
+- Wave 1 (Plan 11.2): Extended participant microservice simulators in `taef-simulator` (`PaymentServiceSim`, `InventoryServiceSim`, `OrderServiceSim`) with business endpoints (`POST /payment/charge`, `/inventory/reserve`, `/inventory/release`, `/order/create`), added idempotency guard via `PaymentRecord`, implemented `TIMEOUT_AFTER_COMMIT` ordering invariant, synchronized in-memory stock tracking, added JUnit platform launcher dependency, and added 25 unit tests (`PaymentServiceSimTest`, `InventoryServiceSimTest`, `OrderServiceSimTest`).
+- Wave 2 (Plan 11.3): Implemented Testcontainers PostgreSQL 16 integration tests in `EcommerceDomainIT` (5 tests verifying Flyway V3 seeds, order/item cascade persistence with `@EntityGraph`, and REST endpoints), implemented evidence source correlation tests in `EvidenceSourceCorrelationIT` (6 tests verifying HTTP evidence sources correctly mapping participant status responses including `RELEASED -> UNKNOWN`), executed full multi-module regression suite (240/240 tests passing), and authored comprehensive 288-line `docs/PHASE_11_LEARNING.md`.
 
 ## Milestone v1.0 Achievements
 1. **Mathematical Evidence Fusion Core (`taef-core`)**: Pure Java 21 implementation of Dempster-Shafer theory of evidence, belief functions, uncertainty modeling, recency decay, and conflict resolution.

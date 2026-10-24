@@ -1,7 +1,7 @@
 # ROADMAP.md — Project Roadmap
 
-> **Current Phase**: Phase 10
-> **Milestone**: v1.0 — Production-Ready Autonomous Recovery Lifecycle
+> **Current Phase**: Phase 11
+> **Milestone**: v2.0 — E-Commerce Transaction-Recovery Application
 
 ## Must-Haves (from SPEC)
 - [x] Strict state machine validation & transition engine (Phase 0)
@@ -45,7 +45,7 @@
 ## Milestone v2.0: E-Commerce Transaction-Recovery Application
 
 ### Phase 11: E-Commerce Domain Foundation & Participant Operations
-**Status**: 📋 Planned (Ready for Execution)  
+**Status**: ✅ Complete  
 **Objective**: Establish the e-commerce database schema, domain models, product catalog, and extend participant simulators with realistic business operations and fault injection.  
 **Requirements**: REQ-01, REQ-07  
 **Deliverables**:
