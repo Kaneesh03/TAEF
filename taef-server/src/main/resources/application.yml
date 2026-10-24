@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/taef
-    username: taef
-    password: taef
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/taef}
+    username: ${SPRING_DATASOURCE_USERNAME:taef}
+    password: ${SPRING_DATASOURCE_PASSWORD:taef}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
