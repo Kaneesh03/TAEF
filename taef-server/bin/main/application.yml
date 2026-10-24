@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/taef
-    username: taef
-    password: taef
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/taef}
+    username: ${SPRING_DATASOURCE_USERNAME:taef}
+    password: ${SPRING_DATASOURCE_PASSWORD:taef}
     driver-class-name: org.postgresql.Driver
   jpa:
     hibernate:
@@ -14,3 +14,21 @@ spring:
 
 server:
   port: 8080
+
+taef:
+  resource:
+    default-lease-ttl: 60s
+  recovery:
+    stuck-threshold: 30s
+    max-attempts: 3
+    initial-backoff: 2s
+    backoff-multiplier: 2.0
+    max-backoff: 30s
+    worker:
+      enabled: false
+      interval: 5000
+      batch-size: 10
+  demo:
+    enabled: false
+
+

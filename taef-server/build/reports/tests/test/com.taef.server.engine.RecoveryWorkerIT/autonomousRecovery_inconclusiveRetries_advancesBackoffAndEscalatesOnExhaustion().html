@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta http-equiv="x-ua-compatible" content="IE=edge"/>
+<title>Test results - autonomousRecovery_inconclusiveRetries_advancesBackoffAndEscalatesOnExhaustion()</title>
+<link href="../css/base-style.css" rel="stylesheet" type="text/css"/>
+<link href="../css/style.css" rel="stylesheet" type="text/css"/>
+<script src="../js/report.js" type="text/javascript"></script>
+</head>
+<body>
+<div id="content">
+<div class="breadcrumbs">
+<a class="breadcrumb" href="../index.html">all</a> &gt; 
+<a class="breadcrumb" href="index.html">com.taef.server.engine.RecoveryWorkerIT</a> &gt; 
+<span class="breadcrumb">autonomousRecovery_inconclusiveRetries_advancesBackoffAndEscalatesOnExhaustion()</span>
+</div>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="successGroup" href="#">Gradle Test Run :taef-server:test</a>
+</li>
+</ul>
+<div class="tab">
+<h2>Gradle Test Run :taef-server:test</h2>
+<h1>3. Autonomous Retries &amp; Exhaustion: Inconclusive rounds advance backoff and culminate in MANUAL_ESCALATION</h1>
+<div class="tab-container">
+<ul class="tabLinks">
+<li>
+<a class="" href="#">summary</a>
+</li>
+<li>
+<a class="" href="#">standard output</a>
+</li>
+</ul>
+<div class="tab">
+<h2>summary</h2>
+<div>
+<div class="summary">
+<table>
+<tr>
+<td>
+<div class="summaryGroup">
+<table>
+<tr>
+<td>
+<div class="infoBox">
+<div class="counter">1</div>
+<p>tests</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>failures</p>
+</div>
+</td>
+<td>
+<div class="infoBox">
+<div class="counter">0</div>
+<p>skipped</p>
+</div>
+</td>
+<td>
+<div class="infoBox duration">
+<div class="counter">0.183s</div>
+<p>duration</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</td>
+<td>
+<div class="infoBox success successRate">
+<div class="percent">100%</div>
+<p>successful</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+</div>
+</div>
+<div class="tab">
+<h2>standard output</h2>
+<span class="code">
+<pre id="root-0-test-stdout-autonomousRecovery_inconclusiveRetries_advancesBackoffAndEscalatesOnExhaustion()">2026-10-24T05:17:36.297Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.312Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.315Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -&gt; IN_DOUBT
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=29, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.333Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.347Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.350Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -&gt; IN_DOUBT
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=28, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.367Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.381Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.384Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -&gt; IN_DOUBT
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=28, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.397Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.405Z  WARN 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetector    : Escalated transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac to MANUAL_ESCALATION due to exhausted retry budget
+2026-10-24T05:17:36.408Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Housekeeping: Escalated 1 exhausted transaction(s) to MANUAL_ESCALATION
+2026-10-24T05:17:36.411Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=0, claimed=0, processed=0, failed=0, durationMs=14, reclaimedLeases=0, escalated=1
+</pre>
+<button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-autonomousRecovery_inconclusiveRetries_advancesBackoffAndEscalatesOnExhaustion()">Copy</button>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div id="footer">
+<p>
+<div>
+<label class="hidden" id="label-for-line-wrapping-toggle" for="line-wrapping-toggle">Wrap lines
+<input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
+</label>
+</div>Generated by 
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 24, 2026, 10:48:34 AM</p>
+</div>
+</div>
+</body>
+</html>

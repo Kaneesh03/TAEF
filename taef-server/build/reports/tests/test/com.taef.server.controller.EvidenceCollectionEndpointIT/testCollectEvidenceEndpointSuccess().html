@@ -66,7 +66,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">1.291s</div>
+<div class="counter">2.075s</div>
 <p>duration</p>
 </div>
 </td>
@@ -88,13 +88,13 @@
 <div class="tab">
 <h2>standard output</h2>
 <span class="code">
-<pre id="root-0-test-stdout-testCollectEvidenceEndpointSuccess()">2026-09-21T09:00:09.642Z  INFO 2088 --- [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-09-21T09:00:09.642Z  INFO 2088 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-09-21T09:00:09.644Z  INFO 2088 --- [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
-2026-09-21T09:00:10.016Z  WARN 2088 --- [o-auto-1-exec-1] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying ORDER at http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
-2026-09-21T09:00:10.017Z ERROR 2088 --- [o-auto-1-exec-1] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'ORDER' for transaction '6414dee9-ef4b-4737-a553-2a7f6fb7cb2a': Failed to query ORDER at http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+<pre id="root-0-test-stdout-testCollectEvidenceEndpointSuccess()">2026-10-24T05:15:46.465Z  INFO 32584 --- [o-auto-1-exec-3] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-10-24T05:15:46.465Z  INFO 32584 --- [o-auto-1-exec-3] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-10-24T05:15:46.467Z  INFO 32584 --- [o-auto-1-exec-3] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-10-24T05:15:46.684Z  WARN 32584 --- [o-auto-1-exec-3] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying ORDER at http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
+2026-10-24T05:15:46.684Z ERROR 32584 --- [o-auto-1-exec-3] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'ORDER' for transaction 'd43efa6c-b42d-41df-b9d2-9b6187ed7266': Failed to query ORDER at http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -109,7 +109,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http:
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:119) ~[main/:na]
+	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:124) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:255) ~[spring-web-6.1.11.jar:6.1.11]
@@ -158,7 +158,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http:
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8082/order/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8082/order/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -187,10 +187,10 @@ Caused by: java.net.ConnectException: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:492) ~[spring-web-6.1.11.jar:6.1.11]
 	... 64 common frames omitted
 
-2026-09-21T09:00:10.026Z  WARN 2088 --- [o-auto-1-exec-1] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying PAYMENT at http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
-2026-09-21T09:00:10.026Z ERROR 2088 --- [o-auto-1-exec-1] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'PAYMENT' for transaction '6414dee9-ef4b-4737-a553-2a7f6fb7cb2a': Failed to query PAYMENT at http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+2026-10-24T05:15:46.700Z  WARN 32584 --- [o-auto-1-exec-3] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying PAYMENT at http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
+2026-10-24T05:15:46.700Z ERROR 32584 --- [o-auto-1-exec-3] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'PAYMENT' for transaction 'd43efa6c-b42d-41df-b9d2-9b6187ed7266': Failed to query PAYMENT at http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -205,7 +205,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at htt
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:119) ~[main/:na]
+	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:124) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:255) ~[spring-web-6.1.11.jar:6.1.11]
@@ -254,7 +254,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at htt
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8081/payment/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8081/payment/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -283,10 +283,10 @@ Caused by: java.net.ConnectException: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:492) ~[spring-web-6.1.11.jar:6.1.11]
 	... 64 common frames omitted
 
-2026-09-21T09:00:10.031Z  WARN 2088 --- [o-auto-1-exec-1] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying INVENTORY at http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
-2026-09-21T09:00:10.032Z ERROR 2088 --- [o-auto-1-exec-1] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'INVENTORY' for transaction '6414dee9-ef4b-4737-a553-2a7f6fb7cb2a': Failed to query INVENTORY at http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+2026-10-24T05:15:46.706Z  WARN 32584 --- [o-auto-1-exec-3] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying INVENTORY at http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
+2026-10-24T05:15:46.706Z ERROR 32584 --- [o-auto-1-exec-3] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'INVENTORY' for transaction 'd43efa6c-b42d-41df-b9d2-9b6187ed7266': Failed to query INVENTORY at http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status: I/O error on GET request for &quot;http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status: I/O error on GET request for &quot;http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -301,7 +301,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at h
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:119) ~[main/:na]
+	at com.taef.server.controller.TransactionController.collectEvidence(TransactionController.java:124) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:255) ~[spring-web-6.1.11.jar:6.1.11]
@@ -350,7 +350,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at h
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:659) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63) ~[tomcat-embed-core-10.1.26.jar:10.1.26]
 	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8083/inventory/6414dee9-ef4b-4737-a553-2a7f6fb7cb2a/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8083/inventory/d43efa6c-b42d-41df-b9d2-9b6187ed7266/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -404,7 +404,7 @@ WARNING: Dynamic loading of agents will be disallowed by default in a future rel
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.7.1</a> at Sep 21, 2026, 2:30:29 PM</p>
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 24, 2026, 10:48:34 AM</p>
 </div>
 </div>
 </body>

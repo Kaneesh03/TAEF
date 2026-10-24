@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.engine.RecoveryWorkerIT" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:17:28.984Z" hostname="KANEESH_RAINA" time="7.432">
+  <properties/>
+  <testcase name="2. Autonomous Failure: Stuck IN_DOUBT with FAILED evidence transitions to COMPENSATED and releases reservation" classname="com.taef.server.engine.RecoveryWorkerIT" time="0.425"/>
+  <testcase name="5. Housekeeping: Autonomous lease reclamation reaps expired reservations on worker cycle" classname="com.taef.server.engine.RecoveryWorkerIT" time="0.092"/>
+  <testcase name="4. Per-Transaction Error Isolation: Error on one candidate does not abort remaining candidates" classname="com.taef.server.engine.RecoveryWorkerIT" time="0.197"/>
+  <testcase name="1. Autonomous Success: Stuck IN_DOUBT with SUCCESS evidence transitions to COMPLETED and commits reservation" classname="com.taef.server.engine.RecoveryWorkerIT" time="0.165"/>
+  <testcase name="3. Autonomous Retries &amp; Exhaustion: Inconclusive rounds advance backoff and culminate in MANUAL_ESCALATION" classname="com.taef.server.engine.RecoveryWorkerIT" time="0.183"/>
+  <system-out><![CDATA[2026-10-24T05:17:28.987Z  INFO 32584 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.engine.RecoveryWorkerIT]: RecoveryWorkerIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-24T05:17:29.015Z  INFO 32584 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.engine.RecoveryWorkerIT
+2026-10-24T05:17:29.018Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
+2026-10-24T05:17:29.162Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: 397d65277461845e48b2e86c8f995b58966dc4faea06a820e08c3859a86d0c01
+2026-10-24T05:17:32.917Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT3.8986579S
+2026-10-24T05:17:32.918Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:63782/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.2)
+
+2026-10-24T05:17:32.968Z  INFO 32584 --- [    Test worker] c.taef.server.engine.RecoveryWorkerIT    : Starting RecoveryWorkerIT using Java 25.0.1 with PID 32584 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
+2026-10-24T05:17:32.968Z  INFO 32584 --- [    Test worker] c.taef.server.engine.RecoveryWorkerIT    : No active profile set, falling back to 1 default profile: "default"
+2026-10-24T05:17:33.341Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-24T05:17:33.393Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 51 ms. Found 9 JPA repository interfaces.
+2026-10-24T05:17:33.508Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Starting...
+2026-10-24T05:17:33.570Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-9 - Added connection org.postgresql.jdbc.PgConnection@2fc37aad
+2026-10-24T05:17:33.570Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-9 - Start completed.
+2026-10-24T05:17:33.579Z  INFO 32584 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63782/test (PostgreSQL 16.15)
+2026-10-24T05:17:33.633Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-24T05:17:33.638Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.016s)
+2026-10-24T05:17:33.706Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-24T05:17:33.849Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-24T05:17:33.868Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init"
+2026-10-24T05:17:33.990Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - add retry metadata"
+2026-10-24T05:17:34.073Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - ecommerce schema"
+2026-10-24T05:17:34.156Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v3 (execution time 00:00.137s)
+2026-10-24T05:17:34.214Z  INFO 32584 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-24T05:17:34.225Z  INFO 32584 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-24T05:17:34.249Z  INFO 32584 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-24T05:17:34.443Z  INFO 32584 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-24T05:17:34.472Z  INFO 32584 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-24T05:17:35.345Z  INFO 32584 --- [    Test worker] c.taef.server.engine.RecoveryWorkerIT    : Started RecoveryWorkerIT in 2.419 seconds (process running for 154.939)
+2026-10-24T05:17:35.680Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:35.710Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 591cc3e5-6889-4d42-8f9b-0a2a0373b880 for recovery; starting pipeline execution
+2026-10-24T05:17:35.714Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 591cc3e5-6889-4d42-8f9b-0a2a0373b880 from state IN_DOUBT
+2026-10-24T05:17:35.742Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 591cc3e5-6889-4d42-8f9b-0a2a0373b880 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_FAILURE
+2026-10-24T05:17:35.760Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Resource reconciliation for transaction 591cc3e5-6889-4d42-8f9b-0a2a0373b880 resulted in state COMPENSATED
+2026-10-24T05:17:35.760Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 591cc3e5-6889-4d42-8f9b-0a2a0373b880: success=true, outcomeState=COMPENSATED, status=APPLIED
+2026-10-24T05:17:35.760Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=1, failed=0, durationMs=80, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:35.827Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:35.834Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Housekeeping: Reclaimed 1 expired resource lease(s)
+2026-10-24T05:17:35.845Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 4d2a210f-d2f4-4084-a91d-a3dd4f55636e for recovery; starting pipeline execution
+2026-10-24T05:17:35.849Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 4d2a210f-d2f4-4084-a91d-a3dd4f55636e from state IN_DOUBT
+2026-10-24T05:17:35.862Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 4d2a210f-d2f4-4084-a91d-a3dd4f55636e yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
+2026-10-24T05:17:35.862Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 4d2a210f-d2f4-4084-a91d-a3dd4f55636e: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:35.862Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=35, reclaimedLeases=1, escalated=0
+2026-10-24T05:17:35.964Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:35.977Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate a9ced04f-dde7-427e-b3a5-4c4a911b83e7 for recovery; starting pipeline execution
+2026-10-24T05:17:35.979Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction a9ced04f-dde7-427e-b3a5-4c4a911b83e7 from state IN_DOUBT
+2026-10-24T05:17:35.998Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction a9ced04f-dde7-427e-b3a5-4c4a911b83e7 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
+2026-10-24T05:17:36.013Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Resource reconciliation for transaction a9ced04f-dde7-427e-b3a5-4c4a911b83e7 resulted in state COMPLETED
+2026-10-24T05:17:36.013Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction a9ced04f-dde7-427e-b3a5-4c4a911b83e7: success=true, outcomeState=COMPLETED, status=APPLIED
+2026-10-24T05:17:36.018Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 0ecef351-663f-430c-b614-5639a5f913d2 for recovery; starting pipeline execution
+2026-10-24T05:17:36.021Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 0ecef351-663f-430c-b614-5639a5f913d2 from state IN_DOUBT
+2026-10-24T05:17:36.041Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 0ecef351-663f-430c-b614-5639a5f913d2 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
+2026-10-24T05:17:36.050Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Resource reconciliation for transaction 0ecef351-663f-430c-b614-5639a5f913d2 resulted in state COMPLETED
+2026-10-24T05:17:36.050Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 0ecef351-663f-430c-b614-5639a5f913d2: success=true, outcomeState=COMPLETED, status=APPLIED
+2026-10-24T05:17:36.050Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=2, claimed=2, processed=2, failed=0, durationMs=86, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.053Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.063Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=0, claimed=0, processed=0, failed=0, durationMs=10, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.163Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.177Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 261dfba3-7e65-4d81-adb6-4066bdfe2ac1 for recovery; starting pipeline execution
+2026-10-24T05:17:36.180Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 261dfba3-7e65-4d81-adb6-4066bdfe2ac1 from state IN_DOUBT
+2026-10-24T05:17:36.204Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 261dfba3-7e65-4d81-adb6-4066bdfe2ac1 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
+2026-10-24T05:17:36.219Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Resource reconciliation for transaction 261dfba3-7e65-4d81-adb6-4066bdfe2ac1 resulted in state COMPLETED
+2026-10-24T05:17:36.220Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 261dfba3-7e65-4d81-adb6-4066bdfe2ac1: success=true, outcomeState=COMPLETED, status=APPLIED
+2026-10-24T05:17:36.220Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=1, failed=0, durationMs=57, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.297Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.312Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.315Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.326Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=29, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.333Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.347Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.350Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.361Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=28, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.367Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.381Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 8afcb236-53f4-4dbb-8a38-598eb60424ac for recovery; starting pipeline execution
+2026-10-24T05:17:36.384Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Starting autonomous recovery for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac from state IN_DOUBT
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] c.t.s.engine.AutonomousRecoveryPipeline  : Recovery execution for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac: success=false, outcomeState=IN_DOUBT, status=WAITING
+2026-10-24T05:17:36.395Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=1, claimed=1, processed=0, failed=1, durationMs=28, reclaimedLeases=0, escalated=0
+2026-10-24T05:17:36.397Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
+2026-10-24T05:17:36.405Z  WARN 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetector    : Escalated transaction 8afcb236-53f4-4dbb-8a38-598eb60424ac to MANUAL_ESCALATION due to exhausted retry budget
+2026-10-24T05:17:36.408Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Housekeeping: Escalated 1 exhausted transaction(s) to MANUAL_ESCALATION
+2026-10-24T05:17:36.411Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=0, claimed=0, processed=0, failed=0, durationMs=14, reclaimedLeases=0, escalated=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

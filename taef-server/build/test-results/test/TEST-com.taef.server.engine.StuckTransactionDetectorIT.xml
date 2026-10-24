@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.engine.StuckTransactionDetectorIT" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:17:38.505Z" hostname="KANEESH_RAINA" time="14.128">
+  <properties/>
+  <testcase name="1. Stuck detection eligibility: finds strictly eligible IN_DOUBT transactions past age threshold" classname="com.taef.server.engine.StuckTransactionDetectorIT" time="0.054"/>
+  <testcase name="4. Automatic escalation upon retry exhaustion: transitions to MANUAL_ESCALATION with event log" classname="com.taef.server.engine.StuckTransactionDetectorIT" time="0.115"/>
+  <testcase name="5. Non-IN_DOUBT transaction cannot be claimed for retry" classname="com.taef.server.engine.StuckTransactionDetectorIT" time="0.07"/>
+  <testcase name="2. Atomic claim and backoff scheduling: increments retry_count and sets next_retry_at" classname="com.taef.server.engine.StuckTransactionDetectorIT" time="0.336"/>
+  <testcase name="3. Concurrent claim exclusivity: two concurrent threads race to claim same candidate; exactly one succeeds" classname="com.taef.server.engine.StuckTransactionDetectorIT" time="0.121"/>
+  <system-out><![CDATA[2026-10-24T05:17:38.510Z  INFO 32584 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.engine.StuckTransactionDetectorIT]: StuckTransactionDetectorIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-24T05:17:38.534Z  INFO 32584 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.engine.StuckTransactionDetectorIT
+2026-10-24T05:17:38.540Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
+2026-10-24T05:17:38.995Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: abd0a41c49bf7ca2a9e47a321a62edc90fa9bf8a54ee031854430a353f8eaa4f
+2026-10-24T05:17:47.928Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT9.3882906S
+2026-10-24T05:17:47.928Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:63803/test?loggerLevel=OFF)
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.2)
+
+2026-10-24T05:17:47.967Z  INFO 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetectorIT  : Starting StuckTransactionDetectorIT using Java 25.0.1 with PID 32584 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
+2026-10-24T05:17:47.967Z  INFO 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetectorIT  : No active profile set, falling back to 1 default profile: "default"
+2026-10-24T05:17:48.319Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-24T05:17:48.362Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 41 ms. Found 9 JPA repository interfaces.
+2026-10-24T05:17:48.483Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Starting...
+2026-10-24T05:17:48.983Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-10 - Added connection org.postgresql.jdbc.PgConnection@1bd3906e
+2026-10-24T05:17:48.984Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-10 - Start completed.
+2026-10-24T05:17:49.034Z  INFO 32584 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63803/test (PostgreSQL 16.15)
+2026-10-24T05:17:50.209Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-24T05:17:50.219Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.043s)
+2026-10-24T05:17:50.808Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-24T05:17:50.919Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-24T05:17:50.937Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - init"
+2026-10-24T05:17:51.110Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - add retry metadata"
+2026-10-24T05:17:51.227Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - ecommerce schema"
+2026-10-24T05:17:51.334Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema "public", now at version v3 (execution time 00:00.216s)
+2026-10-24T05:17:51.397Z  INFO 32584 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-24T05:17:51.408Z  INFO 32584 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-24T05:17:51.432Z  INFO 32584 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-24T05:17:51.626Z  INFO 32584 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-24T05:17:51.663Z  INFO 32584 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-24T05:17:51.932Z  INFO 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetectorIT  : Started StuckTransactionDetectorIT in 4.001 seconds (process running for 171.526)
+2026-10-24T05:17:52.025Z  WARN 32584 --- [    Test worker] c.t.s.engine.StuckTransactionDetector    : Escalated transaction d7636a61-d021-424d-973b-1338e85d4bd1 to MANUAL_ESCALATION due to exhausted retry budget
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

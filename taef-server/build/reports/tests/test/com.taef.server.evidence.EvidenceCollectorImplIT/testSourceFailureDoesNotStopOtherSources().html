@@ -63,7 +63,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">0.087s</div>
+<div class="counter">0.408s</div>
 <p>duration</p>
 </div>
 </td>
@@ -85,10 +85,10 @@
 <div class="tab">
 <h2>standard output</h2>
 <span class="code">
-<pre id="root-0-test-stdout-testSourceFailureDoesNotStopOtherSources()">2026-09-21T09:00:28.212Z  WARN 2088 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying ORDER at http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
-2026-09-21T09:00:28.212Z ERROR 2088 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'ORDER' for transaction '97d056f3-983d-4154-bcef-263022c64208': Failed to query ORDER at http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+<pre id="root-0-test-stdout-testSourceFailureDoesNotStopOtherSources()">2026-10-24T05:18:13.931Z  WARN 32584 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying ORDER at http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
+2026-10-24T05:18:13.931Z ERROR 32584 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'ORDER' for transaction '7877b866-ed50-4bd1-bc04-3da33a5c1c39': Failed to query ORDER at http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -103,7 +103,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http:
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:180) ~[test/:na]
+	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:177) ~[test/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.3.jar:1.10.3]
@@ -186,7 +186,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query ORDER at http:
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72) ~[na:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) ~[gradle-worker.jar:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) ~[gradle-worker.jar:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8082/order/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8082/order/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -215,10 +215,10 @@ Caused by: java.net.ConnectException: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:492) ~[spring-web-6.1.11.jar:6.1.11]
 	... 98 common frames omitted
 
-2026-09-21T09:00:28.217Z  WARN 2088 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying PAYMENT at http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
-2026-09-21T09:00:28.218Z ERROR 2088 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'PAYMENT' for transaction '97d056f3-983d-4154-bcef-263022c64208': Failed to query PAYMENT at http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+2026-10-24T05:18:13.944Z  WARN 32584 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying PAYMENT at http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
+2026-10-24T05:18:13.944Z ERROR 32584 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'PAYMENT' for transaction '7877b866-ed50-4bd1-bc04-3da33a5c1c39': Failed to query PAYMENT at http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -233,7 +233,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at htt
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:180) ~[test/:na]
+	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:177) ~[test/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.3.jar:1.10.3]
@@ -316,7 +316,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query PAYMENT at htt
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72) ~[na:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) ~[gradle-worker.jar:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) ~[gradle-worker.jar:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8081/payment/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8081/payment/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -345,10 +345,10 @@ Caused by: java.net.ConnectException: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:492) ~[spring-web-6.1.11.jar:6.1.11]
 	... 98 common frames omitted
 
-2026-09-21T09:00:28.223Z ERROR 2088 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'FAILING-SRC' for transaction '97d056f3-983d-4154-bcef-263022c64208': Simulated connection timeout to service
+2026-10-24T05:18:13.955Z ERROR 32584 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'FAILING-SRC' for transaction '7877b866-ed50-4bd1-bc04-3da33a5c1c39': Simulated connection timeout to service
 
 com.taef.server.evidence.EvidenceSourceException: Simulated connection timeout to service
-	at com.taef.server.evidence.EvidenceCollectorImplIT$4.query(EvidenceCollectorImplIT.java:159) ~[test/:na]
+	at com.taef.server.evidence.EvidenceCollectorImplIT$4.query(EvidenceCollectorImplIT.java:156) ~[test/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
@@ -362,7 +362,7 @@ com.taef.server.evidence.EvidenceSourceException: Simulated connection timeout t
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:180) ~[test/:na]
+	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:177) ~[test/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.3.jar:1.10.3]
@@ -446,10 +446,10 @@ com.taef.server.evidence.EvidenceSourceException: Simulated connection timeout t
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) ~[gradle-worker.jar:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) ~[gradle-worker.jar:na]
 
-2026-09-21T09:00:28.228Z  WARN 2088 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying INVENTORY at http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
-2026-09-21T09:00:28.228Z ERROR 2088 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'INVENTORY' for transaction '97d056f3-983d-4154-bcef-263022c64208': Failed to query INVENTORY at http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+2026-10-24T05:18:13.967Z  WARN 32584 --- [    Test worker] c.t.s.e.s.AbstractHttpEvidenceSource     : Communication failure querying INVENTORY at http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
+2026-10-24T05:18:13.967Z ERROR 32584 --- [    Test worker] c.t.s.evidence.EvidenceCollectorImpl     : Failed to query evidence source 'INVENTORY' for transaction '7877b866-ed50-4bd1-bc04-3da33a5c1c39': Failed to query INVENTORY at http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 
-com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status: I/O error on GET request for &quot;http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status: I/O error on GET request for &quot;http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at com.taef.server.evidence.source.AbstractHttpEvidenceSource.query(AbstractHttpEvidenceSource.java:78) ~[main/:na]
 	at com.taef.server.evidence.EvidenceCollectorImpl.collect(EvidenceCollectorImpl.java:63) ~[main/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
@@ -464,7 +464,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at h
 	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768) ~[spring-aop-6.1.11.jar:6.1.11]
 	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720) ~[spring-aop-6.1.11.jar:6.1.11]
 	at com.taef.server.evidence.EvidenceCollectorImpl$$SpringCGLIB$$0.collect(&lt;generated&gt;) ~[main/:na]
-	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:180) ~[test/:na]
+	at com.taef.server.evidence.EvidenceCollectorImplIT.testSourceFailureDoesNotStopOtherSources(EvidenceCollectorImplIT.java:177) ~[test/:na]
 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
 	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
 	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:728) ~[junit-platform-commons-1.10.3.jar:1.10.3]
@@ -547,7 +547,7 @@ com.taef.server.evidence.EvidenceSourceException: Failed to query INVENTORY at h
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72) ~[na:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69) ~[gradle-worker.jar:na]
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74) ~[gradle-worker.jar:na]
-Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8083/inventory/97d056f3-983d-4154-bcef-263022c64208/status&quot;: Connection refused: connect
+Caused by: org.springframework.web.client.ResourceAccessException: I/O error on GET request for &quot;http://localhost:8083/inventory/7877b866-ed50-4bd1-bc04-3da33a5c1c39/status&quot;: Connection refused: connect
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.createResourceAccessException(DefaultRestClient.java:575) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.exchangeInternal(DefaultRestClient.java:498) ~[spring-web-6.1.11.jar:6.1.11]
 	at org.springframework.web.client.DefaultRestClient$DefaultRequestBodyUriSpec.retrieve(DefaultRestClient.java:460) ~[spring-web-6.1.11.jar:6.1.11]
@@ -590,7 +590,7 @@ Caused by: java.net.ConnectException: Connection refused: connect
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.7.1</a> at Sep 21, 2026, 2:30:29 PM</p>
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 24, 2026, 10:48:34 AM</p>
 </div>
 </div>
 </body>

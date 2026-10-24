@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.controller.DiagnosticsControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:15:02.772Z" hostname="KANEESH_RAINA" time="0.323">
+  <properties/>
+  <testcase name="GET /diagnostics/worker returns configured worker properties and last cycle metadata" classname="com.taef.server.controller.DiagnosticsControllerTest" time="0.259"/>
+  <testcase name="GET /diagnostics/leases returns grouped reservation statistics" classname="com.taef.server.controller.DiagnosticsControllerTest" time="0.003"/>
+  <testcase name="GET /diagnostics/metrics returns cumulative counters snapshot" classname="com.taef.server.controller.DiagnosticsControllerTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

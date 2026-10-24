@@ -62,7 +62,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">2.648s</div>
+<div class="counter">7.965s</div>
 <p>duration</p>
 </div>
 </td>
@@ -98,7 +98,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="16">0.016s</td>
+<td data-sort-value="22">0.022s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -107,7 +107,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="55">0.055s</td>
+<td data-sort-value="79">0.079s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 <tr>
@@ -134,7 +134,7 @@
 <td>1</td>
 <td>0</td>
 <td>0</td>
-<td data-sort-value="11">0.011s</td>
+<td data-sort-value="10">0.010s</td>
 <td class="success" data-sort-value="100">100%</td>
 </tr>
 </tbody>
@@ -144,12 +144,12 @@
 <div class="tab">
 <h2>standard output</h2>
 <span class="code">
-<pre id="root-0-test-stdout-com.taef.server.engine.TransactionCoordinatorImplIT">2026-09-21T09:00:23.248Z  INFO 2088 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.engine.TransactionCoordinatorImplIT]: TransactionCoordinatorImplIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
-2026-09-21T09:00:23.270Z  INFO 2088 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.engine.TransactionCoordinatorImplIT
-2026-09-21T09:00:23.273Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
-2026-09-21T09:00:23.390Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: 0eca5fe8c8d718a4393e89268d4ddf8b432af986335c45251e93cb4e839cd3bf
-2026-09-21T09:00:24.780Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT1.5076497S
-2026-09-21T09:00:24.781Z  INFO 2088 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:59968/test?loggerLevel=OFF)
+<pre id="root-0-test-stdout-com.taef.server.engine.TransactionCoordinatorImplIT">2026-10-24T05:17:54.188Z  INFO 32584 --- [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.taef.server.engine.TransactionCoordinatorImplIT]: TransactionCoordinatorImplIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-24T05:17:54.199Z  INFO 32584 --- [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.taef.server.TaefServerApplication for test class com.taef.server.engine.TransactionCoordinatorImplIT
+2026-10-24T05:17:54.202Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Creating container for image: postgres:16
+2026-10-24T05:17:54.850Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 is starting: f4584d3fac6bdd205ab987afab74e9f0cb0b843fd18fe5303e0687b435a19a8f
+2026-10-24T05:18:00.568Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container postgres:16 started in PT6.3651148S
+2026-10-24T05:18:00.568Z  INFO 32584 --- [    Test worker] tc.postgres:16                           : Container is started (JDBC URL: jdbc:postgresql://localhost:63824/test?loggerLevel=OFF)
 
   .   ____          _            __ _ _
  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
@@ -160,26 +160,28 @@
 
  :: Spring Boot ::                (v3.3.2)
 
-2026-09-21T09:00:24.802Z  INFO 2088 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : Starting TransactionCoordinatorImplIT using Java 25.0.1 with PID 2088 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
-2026-09-21T09:00:24.802Z  INFO 2088 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : No active profile set, falling back to 1 default profile: &quot;default&quot;
-2026-09-21T09:00:24.951Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
-2026-09-21T09:00:24.965Z  INFO 2088 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 13 ms. Found 4 JPA repository interfaces.
-2026-09-21T09:00:25.019Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
-2026-09-21T09:00:25.040Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection org.postgresql.jdbc.PgConnection@4a35f473
-2026-09-21T09:00:25.040Z  INFO 2088 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
-2026-09-21T09:00:25.044Z  INFO 2088 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:59968/test (PostgreSQL 16.15)
-2026-09-21T09:00:25.059Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; does not exist yet
-2026-09-21T09:00:25.062Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 1 migration (execution time 00:00.006s)
-2026-09-21T09:00:25.076Z  INFO 2088 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; ...
-2026-09-21T09:00:25.111Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;public&quot;: &lt;&lt; Empty Schema &gt;&gt;
-2026-09-21T09:00:25.117Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema &quot;public&quot; to version &quot;1 - init&quot;
-2026-09-21T09:00:25.151Z  INFO 2088 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema &quot;public&quot;, now at version v1 (execution time 00:00.020s)
-2026-09-21T09:00:25.170Z  INFO 2088 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
-2026-09-21T09:00:25.173Z  INFO 2088 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
-2026-09-21T09:00:25.184Z  INFO 2088 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
-2026-09-21T09:00:25.255Z  INFO 2088 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
-2026-09-21T09:00:25.270Z  INFO 2088 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
-2026-09-21T09:00:25.393Z  INFO 2088 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : Started TransactionCoordinatorImplIT in 0.607 seconds (process running for 26.695)
+2026-10-24T05:18:00.601Z  INFO 32584 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : Starting TransactionCoordinatorImplIT using Java 25.0.1 with PID 32584 (started by kanee in C:\Users\kanee\Desktop\taef\taef-server)
+2026-10-24T05:18:00.602Z  INFO 32584 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : No active profile set, falling back to 1 default profile: &quot;default&quot;
+2026-10-24T05:18:00.903Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-10-24T05:18:00.939Z  INFO 32584 --- [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 36 ms. Found 9 JPA repository interfaces.
+2026-10-24T05:18:00.995Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Starting...
+2026-10-24T05:18:01.018Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-11 - Added connection org.postgresql.jdbc.PgConnection@7af17793
+2026-10-24T05:18:01.018Z  INFO 32584 --- [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-11 - Start completed.
+2026-10-24T05:18:01.021Z  INFO 32584 --- [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://localhost:63824/test (PostgreSQL 16.15)
+2026-10-24T05:18:01.039Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table &quot;public&quot;.&quot;flyway_schema_history&quot; does not exist yet
+2026-10-24T05:18:01.040Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.008s)
+2026-10-24T05:18:01.056Z  INFO 32584 --- [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table &quot;public&quot;.&quot;flyway_schema_history&quot; ...
+2026-10-24T05:18:01.092Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema &quot;public&quot;: &lt;&lt; Empty Schema &gt;&gt;
+2026-10-24T05:18:01.098Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema &quot;public&quot; to version &quot;1 - init&quot;
+2026-10-24T05:18:01.139Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema &quot;public&quot; to version &quot;2 - add retry metadata&quot;
+2026-10-24T05:18:01.166Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema &quot;public&quot; to version &quot;3 - ecommerce schema&quot;
+2026-10-24T05:18:01.197Z  INFO 32584 --- [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema &quot;public&quot;, now at version v3 (execution time 00:00.050s)
+2026-10-24T05:18:01.237Z  INFO 32584 --- [    Test worker] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-10-24T05:18:01.246Z  INFO 32584 --- [    Test worker] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-10-24T05:18:01.266Z  INFO 32584 --- [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-10-24T05:18:01.421Z  INFO 32584 --- [    Test worker] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-10-24T05:18:01.438Z  INFO 32584 --- [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-10-24T05:18:01.617Z  INFO 32584 --- [    Test worker] c.t.s.e.TransactionCoordinatorImplIT     : Started TransactionCoordinatorImplIT in 1.047 seconds (process running for 181.211)
 </pre>
 <button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-com.taef.server.engine.TransactionCoordinatorImplIT">Copy</button>
 </span>
@@ -194,7 +196,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.7.1</a> at Sep 21, 2026, 2:30:29 PM</p>
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 24, 2026, 10:48:34 AM</p>
 </div>
 </div>
 </body>

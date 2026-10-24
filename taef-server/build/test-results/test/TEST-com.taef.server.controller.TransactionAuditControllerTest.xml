@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.controller.TransactionAuditControllerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:16:41.318Z" hostname="KANEESH_RAINA" time="0.01">
+  <properties/>
+  <testcase name="GET /transactions/{id}/audit propagates NoSuchElementException for missing transaction" classname="com.taef.server.controller.TransactionAuditControllerTest" time="0.006"/>
+  <testcase name="GET /transactions/{id}/audit returns 200 OK with full audit response payload" classname="com.taef.server.controller.TransactionAuditControllerTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

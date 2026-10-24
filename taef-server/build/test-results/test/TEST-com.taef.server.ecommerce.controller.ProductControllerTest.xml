@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.taef.server.ecommerce.controller.ProductControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:17:28.763Z" hostname="KANEESH_RAINA" time="0.186">
+  <properties/>
+  <testcase name="GET /api/products/{id} returns 200 OK when product exists" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.162"/>
+  <testcase name="GET /api/products/{id} returns 404 NOT FOUND when product does not exist" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.007"/>
+  <testcase name="GET /api/products returns 200 OK with list of products" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.015"/>
+  <system-out><![CDATA[2026-10-24T05:17:28.803Z  INFO 32584 --- [    Test worker] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-24T05:17:28.803Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-24T05:17:28.804Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-24T05:17:28.931Z  INFO 32584 --- [    Test worker] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-24T05:17:28.931Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-24T05:17:28.932Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-10-24T05:17:28.939Z  INFO 32584 --- [    Test worker] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-10-24T05:17:28.939Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-24T05:17:28.939Z  INFO 32584 --- [    Test worker] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
