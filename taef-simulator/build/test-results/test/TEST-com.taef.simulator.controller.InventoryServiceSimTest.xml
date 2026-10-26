@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.simulator.controller.InventoryServiceSimTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:59.982Z" hostname="KANEESH_RAINA" time="0.202">
+<testsuite name="com.taef.simulator.controller.InventoryServiceSimTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-10-26T09:11:09.987Z" hostname="KANEESH_RAINA" time="0.299">
   <properties/>
-  <testcase name="Legacy GET /inventory/{id}/status returns UNKNOWN for unset id" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.113"/>
-  <testcase name="POST /inventory/reserve when stock is insufficient returns 409 CONFLICT and sets status to FAILED" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.025"/>
+  <testcase name="Legacy GET /inventory/{id}/status returns UNKNOWN for unset id" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.172"/>
+  <testcase name="POST /inventory/reserve when stock is insufficient returns 409 CONFLICT and sets status to FAILED" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.043"/>
   <testcase name="POST /inventory/reserve normal execution decrements stock and sets status to SUCCESS" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.002"/>
   <testcase name="POST /inventory/reserve with OUT_OF_STOCK fault mode returns 409 CONFLICT regardless of stock" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.002"/>
-  <testcase name="Legacy PUT /inventory/{id}/status rejects invalid status values with 400" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.001"/>
-  <testcase name="Concurrent reservation contention: only 1 unit available, exactly one succeeds and stock reaches 0" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.003"/>
-  <testcase name="POST /inventory/release restores stock and updates status to RELEASED" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.003"/>
-  <testcase name="POST /inventory/reserve with TIMEOUT fault mode returns 504 GATEWAY_TIMEOUT with status SUCCESS" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.001"/>
+  <testcase name="Legacy PUT /inventory/{id}/status rejects invalid status values with 400" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.002"/>
+  <testcase name="Concurrent reservation contention: only 1 unit available, exactly one succeeds and stock reaches 0" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.008"/>
+  <testcase name="POST /inventory/release restores stock and updates status to RELEASED" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.005"/>
+  <testcase name="POST /inventory/reserve with TIMEOUT fault mode returns 504 GATEWAY_TIMEOUT with status SUCCESS" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.002"/>
   <testcase name="POST /inventory/reset resets stock to defaults and clears status store" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.001"/>
   <testcase name="Legacy PUT /inventory/{id}/status sets status and GET retrieves it" classname="com.taef.simulator.controller.InventoryServiceSimTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

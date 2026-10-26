@@ -8,6 +8,8 @@ import com.taef.server.persistence.EvidenceRepository;
 import com.taef.server.persistence.EvidenceSourceEntity;
 import com.taef.server.persistence.EvidenceSourceRepository;
 import com.taef.server.persistence.TransactionRepository;
+import com.taef.server.participant.TenantParticipantRegistry;
+import com.taef.server.persistence.TransactionEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -29,16 +32,27 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
     private final EvidenceRepository evidenceRepository;
     private final EvidenceSourceRepository evidenceSourceRepository;
     private final TransactionRepository transactionRepository;
+    private final TenantParticipantRegistry tenantParticipantRegistry;
 
     public EvidenceCollectorImpl(
             EvidenceSourceRegistry registry,
             EvidenceRepository evidenceRepository,
             EvidenceSourceRepository evidenceSourceRepository,
             TransactionRepository transactionRepository) {
+        this(registry, evidenceRepository, evidenceSourceRepository, transactionRepository, null);
+    }
+
+    public EvidenceCollectorImpl(
+            EvidenceSourceRegistry registry,
+            EvidenceRepository evidenceRepository,
+            EvidenceSourceRepository evidenceSourceRepository,
+            TransactionRepository transactionRepository,
+            TenantParticipantRegistry tenantParticipantRegistry) {
         this.registry = registry;
         this.evidenceRepository = evidenceRepository;
         this.evidenceSourceRepository = evidenceSourceRepository;
         this.transactionRepository = transactionRepository;
+        this.tenantParticipantRegistry = tenantParticipantRegistry;
     }
 
     @Override
@@ -52,13 +66,15 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
     public List<Evidence> collect(String transactionId) {
         UUID uuid = parseUuid(transactionId);
 
-        if (!transactionRepository.existsById(uuid)) {
-            throw new NoSuchElementException("transaction not found");
-        }
+        TransactionEntity tx = transactionRepository.findById(uuid)
+                .orElseThrow(() -> new NoSuchElementException("transaction not found"));
 
         List<Evidence> collected = new ArrayList<>();
+        Collection<EvidenceSource> sources = tenantParticipantRegistry != null
+                ? tenantParticipantRegistry.getSourcesForApp(tx.getAppId())
+                : registry.getAllSources();
 
-        for (EvidenceSource source : registry.getAllSources()) {
+        for (EvidenceSource source : sources) {
             try {
                 Evidence evidence = source.query(transactionId);
                 if (evidence != null) {

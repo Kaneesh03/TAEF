@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.observability.RecoveryMetricsRegistryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:55.272Z" hostname="KANEESH_RAINA" time="0.045">
+<testsuite name="com.taef.server.observability.RecoveryMetricsRegistryTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-26T09:11:03.573Z" hostname="KANEESH_RAINA" time="0.048">
   <properties/>
-  <testcase name="Increment methods update counters accurately" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.002"/>
-  <testcase name="Cycle execution status: SUCCESS when failureCount is 0, updates lastSuccessfulCycleTimestamp" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.0"/>
-  <testcase name="Cycle execution status: FAILURE when all candidates fail" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.001"/>
-  <testcase name="Cycle execution status: PARTIAL_FAILURE when both successes and failures occur" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.001"/>
+  <testcase name="Increment methods update counters accurately" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.001"/>
+  <testcase name="Cycle execution status: SUCCESS when failureCount is 0, updates lastSuccessfulCycleTimestamp" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.002"/>
+  <testcase name="Cycle execution status: FAILURE when all candidates fail" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.002"/>
+  <testcase name="Cycle execution status: PARTIAL_FAILURE when both successes and failures occur" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.002"/>
   <testcase name="Initial state has zero counters, null timestamps, and empty cycle metadata" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.001"/>
   <testcase name="Reset clears all counters and cycle metadata" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.001"/>
-  <testcase name="Thread-safety: Concurrent increments across multiple threads remain consistent" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.034"/>
+  <testcase name="Thread-safety: Concurrent increments across multiple threads remain consistent" classname="com.taef.server.observability.RecoveryMetricsRegistryTest" time="0.033"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

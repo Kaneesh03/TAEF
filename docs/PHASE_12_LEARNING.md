@@ -241,3 +241,82 @@ sequenceDiagram
 #### Q6: Why doesn't the public API allow an external application to transition a transaction to COMPLETED?
 **Answer:** TAEF is an **autonomous trust and recovery engine**, not merely a database record store. A state of `COMPLETED` represents a mathematically and empirically verified fact that all participants committed. If external clients could force `COMPLETED`, a buggy or malicious client could mark an unpaid order as paid. Transitions to `COMPLETED` or `COMPENSATED` must occur strictly through evidence fusion and verified recovery orchestration.
 
+---
+
+## 8. Dynamic Participant Adapters & SSRF Protection Engine (Plan 12.3)
+
+### 8.1 The Server-Side Request Forgery (SSRF) Threat Model
+
+When TAEF functions as an enterprise recovery middleware, different applications (e.g. e-commerce stores, flight booking platforms) dynamically register the web addresses of their downstream participants (such as payment gateways, warehouse inventory APIs, or shipping partners):
+
+```
+Client App registers participant -> Base URL: "http://169.254.169.254/latest/meta-data"
+```
+
+If TAEF naively executes HTTP queries against any URL supplied by a tenant, an attacker could supply internal or loopback addresses. Because TAEF runs inside the cloud infrastructure with internal network privileges, TAEF could be tricked into querying sensitive internal servers on behalf of the attacker. This vulnerability is called **Server-Side Request Forgery (SSRF)**.
+
+#### Critical SSRF Attack Vectors Mitigated:
+1. **Cloud Instance Metadata Service (IMDS) Theft:**
+   - In AWS, GCP, Azure, and DigitalOcean, virtual machines access cloud credentials and IAM tokens by querying the non-routable link-local address `http://169.254.169.254`. An attacker who forces TAEF to fetch this URL could steal AWS temporary session keys and take over cloud infrastructure.
+2. **Internal Network Probing (RFC 1918):**
+   - Attackers could configure participant URLs targeting private corporate subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) to port-scan internal databases, Redis instances, or admin dashboards not exposed to the public internet.
+3. **Localhost Daemon Attacks (127.0.0.1, ::1):**
+   - Querying `http://127.0.0.1:8080/` or local management ports (e.g. Docker daemon socket, internal actuators).
+4. **DNS Rebinding Attacks:**
+   - An attacker creates a domain name `attacker.com` that initially resolves to an innocent public IP (e.g. `93.184.216.34`) during validation, but has a very low TTL (1 second). When TAEF actually executes the HTTP request, the domain resolves to `169.254.169.254` or `127.0.0.1`. TAEF resolves the hostname to all IP addresses and evaluates the actual IP addresses to thwart this.
+
+---
+
+### 8.2 Defense-in-Depth Architecture: SSRFProtectionEngine
+
+TAEF implements a multi-stage validation engine in [SSRFProtectionEngine.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/security/SSRFProtectionEngine.java):
+
+```mermaid
+graph TD
+    A[Incoming Participant URL] --> B[Parse Protocol Scheme]
+    B -- Non-HTTP/HTTPS e.g. file://, ftp:// --> C[REJECT 400 Bad Request]
+    B -- HTTPS or HTTP Allowed --> D[Inspect Hostname & Known Blocklist]
+    D -- Host matches localhost, *.internal, metadata.google.internal --> C
+    D -- Host passes --> E[DNS Resolution: InetAddress.getAllByName]
+    E -- Check Each Resolved IP --> F{IP Analysis}
+    F -- Loopback: 127.0.0.0/8, ::1 --> C
+    F -- Link-Local: 169.254.0.0/16, fe80::/10 --> C
+    F -- Private RFC 1918: 10.x, 172.16-31.x, 192.168.x --> C
+    F -- Cloud Metadata Literal: 169.254.169.254 --> C
+    F -- Multicast: 224.0.0.0/4 --> C
+    F -- Public Routable IP --> G[ACCEPT: Save Participant Configuration]
+```
+
+#### IP Conversion Nuance:
+During development, we discovered that `InetAddress.isLoopbackAddress()` must be checked **prior** to any IPv4-mapped transformations. Java's `isIPv4CompatibleAddress()` considers `::1` compatible with `0.0.0.1` because the first 96 bits are zero; if transformed to IPv4 `0.0.0.1`, loopback checks would fail. By verifying `isLoopbackAddress()` directly on the `InetAddress`, both IPv4 loopback (`127.0.0.1`) and IPv6 loopback (`::1`) are caught deterministically.
+
+---
+
+### 8.3 Contract-Driven Dynamic Participant Adapters
+
+Rather than compiling separate Java classes for every new participant, TAEF provides dynamic adapter resolution:
+
+1. **JPA Entity [ParticipantConfigEntity.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/participant/ParticipantConfigEntity.java):**
+   - Maps to `participant_configs` table.
+   - Stores `app_id`, `participant_id`, `base_url`, `status_query_path`, `recovery_action_path`, `supported_actions`, `initial_reliability`, and `timeout_ms`.
+2. **Adapter Implementation [DynamicParticipantEvidenceSource.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/evidence/source/DynamicParticipantEvidenceSource.java):**
+   - Implements `com.taef.core.spi.EvidenceSource`.
+   - Safely queries remote REST endpoints: `GET {base_url}{status_query_path}`.
+   - Translates remote statuses (`CONFIRMED`, `COMMITTED`, `SUCCESS`) to `ReportedState.SUCCESS`, and (`CANCELLED`, `FAILED`, `ABORTED`) to `ReportedState.FAILED`.
+   - Adjusts dynamic reliability (+0.02 on verified truth, -0.05 on error) clamped between `0.0` and `1.0`.
+3. **Tenant Resolver [TenantParticipantRegistry.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/participant/TenantParticipantRegistry.java):**
+   - When evidence collection runs for a transaction, reads `transaction.appId`.
+   - Resolves participant adapters configured for that specific tenant.
+   - If no custom adapters are configured for `default_app`, falls back gracefully to the built-in simulator adapters for 100% backward compatibility.
+
+---
+
+### 8.4 Viva Interview Questions & Answers (Plan 12.3)
+
+#### Q7: What is SSRF and why is it dangerous in distributed recovery middleware?
+**Answer:** SSRF (Server-Side Request Forgery) occurs when a web server can be induced by user input to make HTTP requests to an arbitrary domain of the attacker's choosing. In recovery middleware like TAEF, external clients configure URLs for their microservices. If unvalidated, an attacker could supply `http://169.254.169.254/latest/meta-data` to steal AWS instance IAM credentials or `http://10.0.0.5:5432` to attack internal database servers.
+
+#### Q8: How does TAEF protect against DNS rebinding attacks?
+**Answer:** In a DNS rebinding attack, an attacker configures an authoritative DNS server to return an allowed public IP address during validation, and moments later return `127.0.0.1` or `169.254.169.254`. TAEF thwarts this by performing explicit DNS resolution via `InetAddress.getAllByName(host)` and validating every resolved IP address against loopback, private subnets (RFC 1918), and link-local ranges before approving the configuration.
+
+
