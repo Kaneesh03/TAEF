@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.observability.TransactionAuditServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-24T05:18:18.203Z" hostname="KANEESH_RAINA" time="0.013">
+<testsuite name="com.taef.server.observability.TransactionAuditServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:28:10.807Z" hostname="KANEESH_RAINA" time="0.047">
   <properties/>
-  <testcase name="Non-existent transaction throws NoSuchElementException" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.008"/>
-  <testcase name="Timeline orders entries chronologically with deterministic tie-breaker priority" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.002"/>
+  <testcase name="Non-existent transaction throws NoSuchElementException" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.01"/>
+  <testcase name="Timeline orders entries chronologically with deterministic tie-breaker priority" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.028"/>
   <testcase name="Transaction without evidence returns derived snapshots as available=false" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.001"/>
-  <testcase name="Invalid UUID string throws NoSuchElementException" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.001"/>
+  <testcase name="Invalid UUID string throws NoSuchElementException" classname="com.taef.server.observability.TransactionAuditServiceTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

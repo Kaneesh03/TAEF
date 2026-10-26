@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.core.engine.StandardRecoveryOrchestratorTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-10T05:58:23.455Z" hostname="KANEESH_RAINA" time="0.039">
+<testsuite name="com.taef.core.engine.StandardRecoveryOrchestratorTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:27:56.185Z" hostname="KANEESH_RAINA" time="0.037">
   <properties/>
-  <testcase name="11. Null arguments throw NullPointerException" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.007"/>
-  <testcase name="6. Repeated VERIFY_FAILURE when already in VERIFIED_FAILURE yields ALREADY_APPLIED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.005"/>
+  <testcase name="11. Null arguments throw NullPointerException" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.008"/>
+  <testcase name="6. Repeated VERIFY_FAILURE when already in VERIFIED_FAILURE yields ALREADY_APPLIED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.006"/>
   <testcase name="7. Repeated MANUAL_ESCALATION when already in MANUAL_ESCALATION yields ALREADY_APPLIED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.001"/>
   <testcase name="3. MANUAL_ESCALATION from IN_DOUBT transitions to MANUAL_ESCALATION" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.004"/>
-  <testcase name="10. Illegal transition from RUNNING to MANUAL_ESCALATION is REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.003"/>
-  <testcase name="2. VERIFY_FAILURE from IN_DOUBT transitions to VERIFIED_FAILURE" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.0"/>
+  <testcase name="10. Illegal transition from RUNNING to MANUAL_ESCALATION is REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.002"/>
+  <testcase name="2. VERIFY_FAILURE from IN_DOUBT transitions to VERIFIED_FAILURE" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.001"/>
   <testcase name="12. Coordinator exception during transition is safely caught as REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.002"/>
   <testcase name="5. Repeated VERIFY_SUCCESS when already in VERIFIED_SUCCESS yields ALREADY_APPLIED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.001"/>
-  <testcase name="1. VERIFY_SUCCESS from IN_DOUBT transitions to VERIFIED_SUCCESS" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.001"/>
+  <testcase name="1. VERIFY_SUCCESS from IN_DOUBT transitions to VERIFIED_SUCCESS" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.0"/>
   <testcase name="4. WAIT decision yields WAITING status and leaves transaction state unchanged" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.0"/>
-  <testcase name="8. Illegal transition from CREATED to VERIFIED_SUCCESS is REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.001"/>
+  <testcase name="8. Illegal transition from CREATED to VERIFIED_SUCCESS is REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.0"/>
   <testcase name="9. Illegal transition from COMPLETED to VERIFIED_SUCCESS is REJECTED" classname="com.taef.core.engine.StandardRecoveryOrchestratorTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

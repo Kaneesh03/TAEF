@@ -19,8 +19,7 @@ transaction assurance framework with evidence fusion and state-machine-driven re
 
 - **Java 21+** (tested with JDK 25.0.1 — any JDK 21 or later works)
 - **Gradle** — provided via the included wrapper (`gradlew.bat` / `gradlew`). **No local Gradle install needed.**
-- **Docker and Docker Compose v2**
-- No local Postgres installation required — Docker provides it.
+- **Supabase Account / Project** (`xdpwxbywobypaazjsxtf`)
 
 > **Windows note:** If `JAVA_HOME` points to an invalid path, set it before running the wrapper:
 > ```powershell
@@ -32,37 +31,33 @@ transaction assurance framework with evidence fusion and state-machine-driven re
 
 ---
 
-## 1 — Start the Database
+## 1 — Database Configuration (Supabase)
 
-```bash
-docker compose up -d
+TAEF connects directly to managed PostgreSQL hosted on Supabase (project ref: `xdpwxbywobypaazjsxtf`).
+Set your database password via environment variable:
+
+```powershell
+$env:SPRING_DATASOURCE_PASSWORD = "<your-supabase-db-password>"
 ```
 
-This starts a **Postgres 16** container (`taef-postgres`) on port **5432** with:
-- Database: `taef`
-- User / Password: `taef` / `taef`
-- Named volume `taef-pgdata` for persistence across container restarts.
-
-Verify it is running:
-
-```bash
-docker compose ps
+Or pass it as a JVM property when running Gradle:
+```powershell
+.\gradlew.bat :taef-server:bootRun -Dspring.datasource.password="<your-supabase-db-password>"
 ```
 
 ---
 
-## 2 — Run the Flyway Migration
+## 2 — Run Migrations
 
-The migration is bundled inside `taef-server` and runs automatically on startup via
-Spring Boot's Flyway auto-configuration.
-
-To run it **without** starting the full application (e.g., for schema inspection):
-
+### Option A: Supabase CLI
 ```bash
-./gradlew :taef-server:flywayMigrate \
-  -Dflyway.url=jdbc:postgresql://localhost:5432/taef \
-  -Dflyway.user=taef \
-  -Dflyway.password=taef
+npx supabase db push
+```
+
+### Option B: Automatic via Spring Boot Flyway
+Migrations run automatically when `taef-server` boots. To run Flyway manually:
+```powershell
+.\gradlew.bat :taef-server:flywayMigrate -Dflyway.password="<your-supabase-db-password>"
 ```
 
 > **Note:** On Windows, replace `./gradlew` with `gradlew.bat`.
@@ -133,7 +128,7 @@ curl -X PUT "http://localhost:8083/inventory/item-001/status?value=TIMEOUT"
 taef/
 ├── build.gradle.kts          # Root build — shared Java 21 toolchain and test config
 ├── settings.gradle.kts       # Module declarations
-├── docker-compose.yml        # Postgres 16 service
+├── supabase/                 # Supabase configuration & migrations
 ├── gradlew / gradlew.bat     # Gradle wrapper
 ├── taef-core/
 │   ├── build.gradle.kts

@@ -1,0 +1,18 @@
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Gradle
+.gradle/
+build/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Supabase
+supabase/.temp/
+supabase/.branches/

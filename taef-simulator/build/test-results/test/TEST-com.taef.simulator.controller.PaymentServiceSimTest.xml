@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.simulator.controller.PaymentServiceSimTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-24T04:30:05.345Z" hostname="KANEESH_RAINA" time="0.032">
+<testsuite name="com.taef.simulator.controller.PaymentServiceSimTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:28:15.107Z" hostname="KANEESH_RAINA" time="0.033">
   <properties/>
   <testcase name="Legacy GET /payment/{id}/status returns UNKNOWN for unset id" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
-  <testcase name="POST /payment/charge with TIMEOUT_AFTER_COMMIT returns 504 but persists SUCCESS status beforehand" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.006"/>
+  <testcase name="POST /payment/charge with TIMEOUT_AFTER_COMMIT returns 504 but persists SUCCESS status beforehand" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.008"/>
   <testcase name="POST /payment/charge duplicate on DECLINED transaction replays 400 response idempotently" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
   <testcase name="POST /payment/charge with duplicate transactionId returns identical response without re-processing" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.004"/>
   <testcase name="Legacy PUT /payment/{id}/status rejects invalid status values with 400" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
-  <testcase name="Legacy GET/PUT operates independently of POST charge operations" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.001"/>
-  <testcase name="POST /payment/charge with DECLINED fault mode returns 400 BAD_REQUEST and updates status to FAILED" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
+  <testcase name="Legacy GET/PUT operates independently of POST charge operations" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
+  <testcase name="POST /payment/charge with DECLINED fault mode returns 400 BAD_REQUEST and updates status to FAILED" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.001"/>
   <testcase name="POST /payment/charge normal execution returns 200 OK with paymentId and updates status to SUCCESS" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.002"/>
   <testcase name="Legacy PUT /payment/{id}/status sets status and GET retrieves it" classname="com.taef.simulator.controller.PaymentServiceSimTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

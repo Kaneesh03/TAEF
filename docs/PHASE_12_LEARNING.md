@@ -1,0 +1,188 @@
+# TAEF Phase 12 — API-First Middleware Integration & Multi-Tenancy Architecture Guide
+
+## 1. Executive Overview & Problem Statement
+
+### 1.1 Transitioning from Single-Tenant Engine to API-First Recovery Middleware
+Throughout Phases 1–11, TAEF developed the core trust-adaptive evidence fusion engine, deterministic transaction state machine, row-level PostgreSQL resource locking, stuck transaction detection, and e-commerce simulator integrations. However, TAEF operated as an internal, monolithic service without tenant boundaries:
+1. **Zero Authentication:** Any HTTP client could query internal transaction tables or trigger state transitions.
+2. **Single Shared Data Pool:** Transactions had no tenant ownership (`app_id`). All transactions resided in a single unpartitioned table.
+3. **Admin Credential Confusion:** There was no separation between administrative operations (provisioning an external business application) and everyday tenant transaction recovery operations.
+4. **Credential Leak Risks:** Many naive middleware designs store plain text API keys or print raw bearer tokens into application logs during debugging.
+
+### 1.2 Phase 12.1 Solution: Cryptographic Multi-Tenancy & Bearer Authentication
+Subplan 12.1 establishes the security, isolation, and provisioning foundation for TAEF as an independent middleware service:
+- **Relational Multi-Tenant Schema (Flyway `V4__application_tenancy_and_participants.sql`):** Creates the `apps`, `api_keys`, and `participant_configs` tables, adds `app_id` to `transactions`, and backfills existing rows to `'default_app'` to ensure 100% backward compatibility.
+- **Cryptographic Key Hashing (SHA-256):** Raw API keys (`taef_live_<40-hex>`) are displayed **exactly once** upon creation. The database stores strictly the 64-character SHA-256 hash. Even a total database dump cannot expose usable API keys.
+- **Public API Authentication (`BearerAuthenticationFilter`):** Enforces `Authorization: Bearer <api-key>` on all public middleware routes (`/api/v1/**`). Computes the SHA-256 hash in real time, validates active status and expiration timestamps, establishes the `TenantContext`, and safely purges the context in a `finally` block.
+- **Master Admin Isolation (`AdminSecurityGuard` & `AdminAppController`):** Administrative routes (`/api/v1/admin/**`) require a dedicated master secret (`TAEF_ADMIN_MASTER_KEY`). Constant-time comparison (`MessageDigest.isEqual`) prevents timing side-channel attacks. Ordinary tenant keys are strictly prohibited (HTTP 403 Forbidden).
+- **Tenant Context Thread-Safety:** `TenantContext` provides ThreadLocal access during request handling, while background workers (`RecoveryWorker`) are designed to extract tenant identity directly from `TransactionEntity.appId`, avoiding ThreadLocal dependency.
+
+---
+
+## 2. Architecture & Data Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Admin as System Administrator
+    actor Client as External Application (Tenant)
+    participant Guard as AdminSecurityGuard
+    participant Filter as BearerAuthenticationFilter
+    participant Ctx as TenantContext
+    participant AdminCtrl as AdminAppController
+    participant Svc as AppProvisioningService
+    participant Repo as ApiKeyRepository / DB
+
+    rect rgb(240, 248, 255)
+    Note over Admin,Repo: Stage 1: Administrative Provisioning
+    Admin->>Guard: POST /api/v1/admin/apps (Bearer TAEF_ADMIN_MASTER_KEY)
+    Guard->>Guard: Constant-Time Token Comparison
+    Guard->>AdminCtrl: Authorized
+    AdminCtrl->>Svc: provisionApp("StoreFront", "admin@store.com")
+    Svc->>Svc: Generate Secure Random Key (taef_live_...) & SHA-256 Hash
+    Svc->>Repo: Save AppEntity & ApiKeyEntity (Store Hash, Prefix)
+    AdminCtrl-->>Admin: 201 Created (Raw Key returned ONCE)
+    end
+
+    rect rgb(255, 250, 240)
+    Note over Client,Repo: Stage 2: Authenticated Tenant Request
+    Client->>Filter: GET /api/v1/transactions/550e... (Authorization: Bearer taef_live_...)
+    Filter->>Svc: Compute SHA-256(rawKey)
+    Filter->>Repo: findByKeyHash(hash)
+    Repo-->>Filter: ApiKeyEntity (appId="app_store_99", status=ACTIVE)
+    Filter->>Ctx: setCurrentTenant("app_store_99")
+    Filter->>Filter: filterChain.doFilter(request, response)
+    Note over Filter: Downstream Controller executes within tenant scope
+    Filter->>Ctx: clear() [inside finally block]
+    Filter-->>Client: 200 OK (Tenant-Scoped Data)
+    end
+```
+
+---
+
+## 3. Database Schema & Migration Details (Flyway V4)
+
+Flyway migration `V4__application_tenancy_and_participants.sql` introduces three new tables and augments the `transactions` table without breaking historical migrations V1–V3.
+
+### 3.1 Entity Relationship Model
+
+```
++------------------------------------+          +------------------------------------+
+|               apps                 |          |              api_keys              |
++------------------------------------+          +------------------------------------+
+| app_id      VARCHAR(50) [PK]       |<----+    | key_id      BIGSERIAL [PK]         |
+| name        VARCHAR(100)           |     |    | app_id      VARCHAR(50) [FK -> apps|
+| owner_email VARCHAR(255)           |     +--- | key_hash    VARCHAR(64) [UNIQUE]   |
+| created_at  TIMESTAMP              |     |    | key_prefix  VARCHAR(16)            |
++------------------------------------+     |    | status      VARCHAR(20) [ACTIVE...] |
+                                           |    | created_at  TIMESTAMP              |
+                                           |    | expires_at  TIMESTAMP              |
+                                           |    +------------------------------------+
+                                           |
+                                           |    +------------------------------------+
+                                           |    |        participant_configs         |
+                                           |    +------------------------------------+
+                                           |    | config_id   BIGSERIAL [PK]         |
+                                           +--- | app_id      VARCHAR(50) [FK -> apps|
+                                           |    | participant_id VARCHAR(50)         |
+                                           |    | base_url    VARCHAR(255)           |
+                                           |    | status_query_path VARCHAR(255)     |
+                                           |    | recovery_action_path VARCHAR(255)  |
+                                           |    | supported_actions VARCHAR(255)     |
+                                           |    | initial_reliability DOUBLE         |
+                                           |    | timeout_ms  INT                    |
+                                           |    +------------------------------------+
+                                           |
++------------------------------------+     |
+|            transactions            |     |
++------------------------------------+     |
+| transaction_id UUID [PK]           |     |
+| app_id         VARCHAR(50) [FK]----+-----+
+| order_id       VARCHAR(100)        |
+| current_state  VARCHAR(30)         |
+| retry_count    INT                 |
+| next_retry_at  TIMESTAMP           |
++------------------------------------+
+```
+
+### 3.2 Backward Compatibility Invariant
+Existing transactions created during Phase 1–11 had no `app_id`. V4 executes:
+```sql
+INSERT INTO apps (app_id, name, owner_email)
+VALUES ('default_app', 'Default Reference Tenant', 'admin@taef.local')
+ON CONFLICT (app_id) DO NOTHING;
+
+UPDATE transactions SET app_id = 'default_app' WHERE app_id IS NULL;
+```
+This guarantees that all existing tests, demonstrations, and repository queries continue to operate without null pointer exceptions or broken joins.
+
+---
+
+## 4. Key Security Invariants & Principles
+
+### 4.1 Cryptographic Storage of API Keys
+- **The Vulnerability:** Storing plain text API keys in the database creates a catastrophic vulnerability. A SQL injection or database backup leak exposes every client's credentials.
+- **The Solution:** TAEF uses SHA-256 hashing.
+  ```java
+  MessageDigest digest = MessageDigest.getInstance("SHA-256");
+  byte[] hashBytes = digest.digest(rawKey.trim().getBytes(StandardCharsets.UTF_8));
+  String keyHash = HexFormat.of().formatHex(hashBytes);
+  ```
+- **Identification Prefix:** To allow operators to identify keys in audit logs without exposing the secret, keys are formatted as `taef_live_<40-hex>`. The database stores the prefix `taef_live_abcd` in `key_prefix`, while the secret remainder is irreversible.
+
+### 4.2 Constant-Time Timing Attack Mitigation
+- **The Vulnerability:** Standard string comparison (`String.equals()`) terminates on the first non-matching byte. An attacker measuring HTTP response latency down to microseconds can guess the administrative master key byte-by-byte.
+- **The Solution:** `AdminSecurityGuard` uses `MessageDigest.isEqual()`:
+  ```java
+  byte[] expected = masterKey.getBytes(StandardCharsets.UTF_8);
+  byte[] actual = providedKey.getBytes(StandardCharsets.UTF_8);
+  return MessageDigest.isEqual(expected, actual);
+  ```
+  `MessageDigest.isEqual` always compares every byte regardless of where a mismatch occurs, neutralizing timing side channels.
+
+### 4.3 Guaranteed Context Cleanup
+- In high-throughput Spring Boot applications, threads from the Tomcat thread pool are reused across requests. If a `ThreadLocal` is not purged, Request B could inherit Request A's authenticated tenant!
+- `BearerAuthenticationFilter` enforces strict cleanup via a `try-finally` block:
+  ```java
+  TenantContext.setCurrentTenant(apiKey.getAppId());
+  try {
+      filterChain.doFilter(request, response);
+  } finally {
+      TenantContext.clear(); // Guaranteed execution even on runtime exceptions
+  }
+  ```
+
+---
+
+## 5. Verification & Test Suite Summary
+
+With Subplan 12.1 complete, 20 new comprehensive automated tests have been added across 4 test suites:
+
+| Test Suite | Tests | Verification Focus |
+| :--- | :---: | :--- |
+| `BearerAuthenticationFilterTest` | 7 | Missing header (401), non-Bearer header (401), unknown key hash (401), revoked key (401), expired key (401), valid key sets & clears `TenantContext`, excluded routes bypass filter |
+| `AdminSecurityGuardTest` | 3 | Valid master key (true), invalid master key (false), missing/malformed header (false) |
+| `AppProvisioningServiceTest` | 4 | Provisioning creates entities & returns raw key, immediate rotation revokes old key, grace-period rotation sets expiration timestamp, single key revocation |
+| `AdminAppControllerTest` | 6 | Unauthorized provisioning (403), authorized provisioning (201), blank input validation (400), key rotation (200), key revocation (200), list apps (200) |
+
+**Overall Test Suite Status:**
+- `taef-core`: 93 passed (0 failures)
+- `taef-server`: 63 passed (0 failures) — grew from 43 to 63 unit tests
+- `taef-simulator`: 25 passed (0 failures)
+- **Total Standard Build Tests:** **181 passing tests (100% pass rate, 0 regressions)**.
+
+---
+
+## 6. Viva Interview Questions & Answers
+
+### Q1: Why do we store a hash of the API key instead of encrypting it with AES?
+**Answer:** Encryption is **reversible** (two-way), requiring a decryption key that must be stored on the server. If an attacker breaches the server or configuration, they can decrypt all API keys. **Hashing** is a **one-way mathematical function** (SHA-256). The original key cannot be recovered from the hash. When a client authenticates, we hash their incoming key and compare hashes. This follows the principle of least privilege: the server never needs to know the original key after generation.
+
+### Q2: What is a timing attack, and how does TAEF protect against it?
+**Answer:** A timing attack is a side-channel attack where an adversary measures the exact time a server takes to reject a credential. Standard string comparison (`equals()`) exits immediately on the first mismatched character (e.g., comparing "secret" vs "wrong" exits at index 0, taking ~5ns, but "secret" vs "secrex" exits at index 5, taking ~15ns). An attacker can exploit this difference to determine the secret character by character. TAEF uses `MessageDigest.isEqual()`, which executes in **constant time** by always checking all bytes regardless of mismatches.
+
+### Q3: Why must `TenantContext.clear()` be called in a `finally` block?
+**Answer:** In Java web servers like Tomcat, request threads are pooled and reused to save CPU overhead. If an exception occurs in a controller or service and `TenantContext` is not cleared, the thread returns to the pool with the previous user's `appId` still attached. A subsequent request assigned to that thread could inherit the previous tenant's identity, leading to severe cross-tenant data leaks. The `finally` block guarantees that the `ThreadLocal` is cleaned up even if an unhandled exception or error occurs.
+
+### Q4: Why shouldn't background workers rely on `TenantContext`?
+**Answer:** `TenantContext` is tied to an incoming HTTP request via `ThreadLocal`. Background daemon processes (such as `RecoveryWorker` or `StuckTransactionDetector`) run on scheduled background threads without any HTTP request or incoming headers. If background workers attempted to read `TenantContext`, it would be null. Instead, background workers extract tenant ownership directly from persisted database entities (`transactionEntity.getAppId()`), ensuring complete independence from web request lifecycles.

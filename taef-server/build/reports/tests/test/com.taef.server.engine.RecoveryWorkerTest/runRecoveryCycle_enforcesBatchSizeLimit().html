@@ -63,7 +63,7 @@
 </td>
 <td>
 <div class="infoBox duration">
-<div class="counter">0.003s</div>
+<div class="counter">0.007s</div>
 <p>duration</p>
 </div>
 </td>
@@ -85,29 +85,29 @@
 <div class="tab">
 <h2>standard output</h2>
 <span class="code">
-<pre id="root-0-test-stdout-runRecoveryCycle_enforcesBatchSizeLimit()">2026-10-24T05:17:38.489Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Starting recovery worker cycle (batchSize=10)
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Housekeeping: Reclaimed 2 expired resource lease(s)
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 11c3f8eb-37dc-4b14-9da9-250b6d7b3a0d for recovery; starting pipeline execution
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 11c3f8eb-37dc-4b14-9da9-250b6d7b3a0d: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 53b525bc-d746-464d-ac61-fff090ef098f for recovery; starting pipeline execution
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 53b525bc-d746-464d-ac61-fff090ef098f: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate e900bf1e-6ca7-4093-9ec1-1c6ebe096221 for recovery; starting pipeline execution
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction e900bf1e-6ca7-4093-9ec1-1c6ebe096221: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 0c88966c-65d0-45ed-932f-b8b8fc8c3236 for recovery; starting pipeline execution
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 0c88966c-65d0-45ed-932f-b8b8fc8c3236: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.490Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 93a853da-aecc-4151-909f-88148a44cbef for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 93a853da-aecc-4151-909f-88148a44cbef: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate de0fb00e-178c-4a94-b72c-ebf0f22f4917 for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction de0fb00e-178c-4a94-b72c-ebf0f22f4917: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 42a8dd49-d0da-40b2-87bf-c91b43587f40 for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 42a8dd49-d0da-40b2-87bf-c91b43587f40: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 94992c6f-498c-4e1c-bd73-b4765f93266e for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 94992c6f-498c-4e1c-bd73-b4765f93266e: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 5cf13398-2a4a-43cd-807b-828d17c8bf5c for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 5cf13398-2a4a-43cd-807b-828d17c8bf5c: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Claimed candidate 3b6dce84-c1cf-4f79-b7af-861beac94656 for recovery; starting pipeline execution
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Pipeline completed for transaction 3b6dce84-c1cf-4f79-b7af-861beac94656: success=true, outcomeState=COMPLETED, status=null
-2026-10-24T05:17:38.491Z  INFO 32584 --- [    Test worker] com.taef.server.engine.RecoveryWorker    : Completed recovery worker cycle: detected=15, claimed=10, processed=10, failed=0, durationMs=2, reclaimedLeases=2, escalated=0
+<pre id="root-0-test-stdout-runRecoveryCycle_enforcesBatchSizeLimit()">08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
+08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
+08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate f4ac5335-d7e5-4a90-be0b-c968c7b1fd42 for recovery; starting pipeline execution
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction f4ac5335-d7e5-4a90-be0b-c968c7b1fd42: success=true, outcomeState=COMPLETED, status=null
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 0fe1e608-cc38-4354-98b6-425c15854cdb for recovery; starting pipeline execution
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 0fe1e608-cc38-4354-98b6-425c15854cdb: success=true, outcomeState=COMPLETED, status=null
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 509bdede-4cb3-44ad-9e15-f17251e17ff8 for recovery; starting pipeline execution
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 509bdede-4cb3-44ad-9e15-f17251e17ff8: success=true, outcomeState=COMPLETED, status=null
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate a78a2313-74de-47d3-9a0d-356886fd9f73 for recovery; starting pipeline execution
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction a78a2313-74de-47d3-9a0d-356886fd9f73: success=true, outcomeState=COMPLETED, status=null
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 011fdf18-7be5-46a8-b8ef-aa8d4f0c0164 for recovery; starting pipeline execution
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 011fdf18-7be5-46a8-b8ef-aa8d4f0c0164: success=true, outcomeState=COMPLETED, status=null
+08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 15ffb659-9d57-46b5-b022-b44b5ed42487 for recovery; starting pipeline execution
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 15ffb659-9d57-46b5-b022-b44b5ed42487: success=true, outcomeState=COMPLETED, status=null
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 2e8277a9-6212-4c43-bfe7-bc05886e80b2 for recovery; starting pipeline execution
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 2e8277a9-6212-4c43-bfe7-bc05886e80b2: success=true, outcomeState=COMPLETED, status=null
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate e2cfe793-b643-4cd3-8b39-2d8d1a2a753d for recovery; starting pipeline execution
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction e2cfe793-b643-4cd3-8b39-2d8d1a2a753d: success=true, outcomeState=COMPLETED, status=null
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 8dbf08b6-b98e-44eb-bc4e-ae0011609998 for recovery; starting pipeline execution
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 8dbf08b6-b98e-44eb-bc4e-ae0011609998: success=true, outcomeState=COMPLETED, status=null
+08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 20fba0ab-49b2-45a3-bcf0-fcf3f1048a06 for recovery; starting pipeline execution
+08:28:10.245 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 20fba0ab-49b2-45a3-bcf0-fcf3f1048a06: success=true, outcomeState=COMPLETED, status=null
+08:28:10.245 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=15, claimed=10, processed=10, failed=0, durationMs=3, reclaimedLeases=2, escalated=0
 </pre>
 <button class="clipboard-copy-btn" aria-label="Copy to clipboard" data-copy-element-id="root-0-test-stdout-runRecoveryCycle_enforcesBatchSizeLimit()">Copy</button>
 </span>
@@ -122,7 +122,7 @@
 <input id="line-wrapping-toggle" type="checkbox" autocomplete="off"/>
 </label>
 </div>Generated by 
-<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 24, 2026, 10:48:34 AM</p>
+<a href="https://www.gradle.org">Gradle 9.7.1</a> at Oct 26, 2026, 1:58:11 PM</p>
 </div>
 </div>
 </body>

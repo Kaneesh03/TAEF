@@ -19,3 +19,16 @@ dependencies {
     testImplementation 'org.testcontainers:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
+
+test {
+    useJUnitPlatform()
+    // Exclude Testcontainers integration tests that require local Docker daemon
+    exclude '**/*IT*'
+}
+
+tasks.register('integrationTest', Test) {
+    description = 'Runs integration tests (requires Docker/Testcontainers)'
+    group = 'verification'
+    useJUnitPlatform()
+    include '**/*IT*'
+}

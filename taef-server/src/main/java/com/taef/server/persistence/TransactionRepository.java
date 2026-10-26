@@ -13,6 +13,12 @@ import java.util.UUID;
 @Repository
 public interface TransactionRepository extends JpaRepository<TransactionEntity, UUID> {
 
+    java.util.Optional<TransactionEntity> findByTransactionIdAndAppId(UUID transactionId, String appId);
+
+    boolean existsByTransactionIdAndAppId(UUID transactionId, String appId);
+
+    List<TransactionEntity> findByAppId(String appId);
+
     /**
      * Finds IDs of transactions in IN_DOUBT state whose updated_at timestamp is older than
      * the stuck threshold, whose next_retry_at is null or due, and whose retry budget is not exhausted.

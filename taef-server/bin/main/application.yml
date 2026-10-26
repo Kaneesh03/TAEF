@@ -1,16 +1,22 @@
 spring:
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/taef}
-    username: ${SPRING_DATASOURCE_USERNAME:taef}
-    password: ${SPRING_DATASOURCE_PASSWORD:taef}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres?sslmode=require&tcpKeepAlive=true}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres.xdpwxbywobypaazjsxtf}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      keepalive-time: 30000
+      max-lifetime: 120000
+      idle-timeout: 60000
+      connection-timeout: 20000
+      minimum-idle: 1
+      maximum-pool-size: 5
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
   flyway:
-    enabled: true
-    locations: classpath:db/migration
+    enabled: false
 
 server:
   port: 8080

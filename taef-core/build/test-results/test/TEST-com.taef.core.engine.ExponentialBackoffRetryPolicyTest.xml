@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-10T05:58:23.346Z" hostname="KANEESH_RAINA" time="0.102">
+<testsuite name="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:27:56.110Z" hostname="KANEESH_RAINA" time="0.067">
   <properties/>
-  <testcase name="Invalid constructor parameters throw IllegalArgumentException" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.05"/>
+  <testcase name="Invalid constructor parameters throw IllegalArgumentException" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.032"/>
   <testcase name="Default constructor initializes with specified default parameters" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.003"/>
-  <testcase name="canRetry accurately evaluates attempt boundaries against maxAttempts" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.002"/>
+  <testcase name="canRetry accurately evaluates attempt boundaries against maxAttempts" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.001"/>
   <testcase name="Custom policy with non-integer multiplier behaves predictably" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.001"/>
   <testcase name="computeBackoff produces deterministic exponential calculations and clamps to maxBackoff" classname="com.taef.core.engine.ExponentialBackoffRetryPolicyTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

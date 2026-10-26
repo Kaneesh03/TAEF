@@ -39,21 +39,37 @@ public class TransactionEntity {
     @Column(name = "next_retry_at")
     private Instant nextRetryAt;
 
+    @Column(name = "app_id", length = 50)
+    private String appId = "default_app";
+
     public TransactionEntity() {
     }
 
     public TransactionEntity(UUID transactionId, String orderId, TransactionState currentState, Instant createdAt, Instant updatedAt) {
-        this(transactionId, orderId, currentState, createdAt, updatedAt, 0, null);
+        this(transactionId, "default_app", orderId, currentState, createdAt, updatedAt, 0, null);
     }
 
     public TransactionEntity(UUID transactionId, String orderId, TransactionState currentState, Instant createdAt, Instant updatedAt, int retryCount, Instant nextRetryAt) {
+        this(transactionId, "default_app", orderId, currentState, createdAt, updatedAt, retryCount, nextRetryAt);
+    }
+
+    public TransactionEntity(UUID transactionId, String appId, String orderId, TransactionState currentState, Instant createdAt, Instant updatedAt, int retryCount, Instant nextRetryAt) {
         this.transactionId = transactionId;
+        this.appId = appId != null && !appId.isBlank() ? appId : "default_app";
         this.orderId = orderId;
         this.currentState = currentState;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
         this.retryCount = retryCount;
         this.nextRetryAt = nextRetryAt;
+    }
+
+    public String getAppId() {
+        return appId;
+    }
+
+    public void setAppId(String appId) {
+        this.appId = appId != null && !appId.isBlank() ? appId : "default_app";
     }
 
     public UUID getTransactionId() {

@@ -22,5 +22,6 @@ subprojects {
     tasks.withType(Test).configureEach {
         useJUnitPlatform()
         systemProperty 'user.timezone', 'UTC'
+        systemProperty 'net.bytebuddy.experimental', 'true'
     }
 }
