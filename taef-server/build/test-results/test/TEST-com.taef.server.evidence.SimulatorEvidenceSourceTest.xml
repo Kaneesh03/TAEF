@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.evidence.SimulatorEvidenceSourceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:28:10.271Z" hostname="KANEESH_RAINA" time="0.434">
+<testsuite name="com.taef.server.evidence.SimulatorEvidenceSourceTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:54.836Z" hostname="KANEESH_RAINA" time="0.433">
   <properties/>
-  <testcase name="OrderEvidenceSource communicates with order simulator and maps FAILED" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.147"/>
-  <testcase name="updateReliability adjusts reliability score bounded between 0.0 and 1.0" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.249"/>
-  <testcase name="InventoryEvidenceSource communicates with inventory simulator and maps TIMEOUT/UNKNOWN" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.008"/>
-  <testcase name="Communication failure throws EvidenceSourceException, distinguishing network failure from business state" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.017"/>
-  <testcase name="10. PaymentEvidenceSource communicates with payment simulator and maps SUCCESS" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.008"/>
-  <system-out><![CDATA[08:28:10.695 [Test worker] WARN com.taef.server.evidence.source.AbstractHttpEvidenceSource -- Communication failure querying PAYMENT at http://localhost:8081/payment/TX-004/status: 500 Internal Server Error: [no body]
+  <testcase name="OrderEvidenceSource communicates with order simulator and maps FAILED" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.139"/>
+  <testcase name="updateReliability adjusts reliability score bounded between 0.0 and 1.0" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.261"/>
+  <testcase name="InventoryEvidenceSource communicates with inventory simulator and maps TIMEOUT/UNKNOWN" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.009"/>
+  <testcase name="Communication failure throws EvidenceSourceException, distinguishing network failure from business state" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.015"/>
+  <testcase name="10. PaymentEvidenceSource communicates with payment simulator and maps SUCCESS" classname="com.taef.server.evidence.SimulatorEvidenceSourceTest" time="0.005"/>
+  <system-out><![CDATA[08:49:55.263 [Test worker] WARN com.taef.server.evidence.source.AbstractHttpEvidenceSource -- Communication failure querying PAYMENT at http://localhost:8081/payment/TX-004/status: 500 Internal Server Error: [no body]
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

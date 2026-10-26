@@ -186,3 +186,58 @@ With Subplan 12.1 complete, 20 new comprehensive automated tests have been added
 
 ### Q4: Why shouldn't background workers rely on `TenantContext`?
 **Answer:** `TenantContext` is tied to an incoming HTTP request via `ThreadLocal`. Background daemon processes (such as `RecoveryWorker` or `StuckTransactionDetector`) run on scheduled background threads without any HTTP request or incoming headers. If background workers attempted to read `TenantContext`, it would be null. Instead, background workers extract tenant ownership directly from persisted database entities (`transactionEntity.getAppId()`), ensuring complete independence from web request lifecycles.
+
+---
+
+## 7. Plan 12.2: Versioned Public REST API & State Machine Protection
+
+### 7.1 Architecture & Problem Statement
+In an unmanaged distributed architecture, client applications often attempt to manage transaction state transitions directly (e.g. sending commands like `set_status = COMPLETED`). In distributed transaction recovery, **allowing external callers to directly dictate terminal states is catastrophic**:
+1. **False Completion:** A client experiencing a partial failure might erroneously transition a transaction to `COMPLETED` when a payment provider never captured funds.
+2. **Resource Inconsistencies:** If an external client prematurely forces a state transition, internal row locks and participant reservations fall out of sync.
+3. **Information Disclosure:** If a client requests `GET /transactions/550e...` belonging to another company and receives `403 Forbidden`, the client learns that the transaction exists. An attacker can enumerate UUIDs or reference IDs.
+
+### 7.2 Solution: Encapsulated State Triggers & Information Hiding
+Subplan 12.2 establishes `/api/v1/transactions` with strict encapsulation:
+- **No Direct Transition Endpoint:** The public API exposes zero endpoints for arbitrary state transitions. The internal `/transactions/{id}/transition` endpoint is strictly sequestered from public callers.
+- **Business-Lifecycle Reporting (`/ambiguous`):** External applications report observed anomalies via `POST /api/v1/transactions/{id}/ambiguous`. This safely transitions a `RUNNING` transaction to `IN_DOUBT` and engages TAEF's evidence fusion engine.
+- **On-Demand Recovery Trigger (`/recovery/trigger`):** Clients can trigger immediate evaluation without waiting for background worker scheduled intervals.
+- **404 Information Hiding:** Every query filters by `findByTransactionIdAndAppId(uuid, tenantId)`. If Tenant A attempts to access Tenant B's transaction, the API returns `404 Not Found`.
+
+### 7.3 Data Flow Sequence
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client as External Application (Tenant A)
+    participant API as TransactionV1Controller
+    participant Repo as TransactionRepository
+    participant Engine as AutonomousRecoveryPipeline
+
+    Note over Client,API: 1. Registration
+    Client->>API: POST /api/v1/transactions (orderId: "ORD-991")
+    API->>Repo: Save Transaction (appId="app_A", state=RUNNING)
+    API-->>Client: 201 Created (txId: 550e..., state: RUNNING)
+
+    Note over Client,API: 2. Timeout Reporting
+    Client->>API: POST /api/v1/transactions/550e.../ambiguous (reason: "504 Gateway Timeout")
+    API->>Repo: findByTransactionIdAndAppId(550e..., "app_A")
+    API->>Repo: Transition state RUNNING -> IN_DOUBT
+    API-->>Client: 202 Accepted (recoveryScheduled: true)
+
+    Note over Client,API: 3. On-Demand Recovery Evaluation
+    Client->>API: POST /api/v1/transactions/550e.../recovery/trigger
+    API->>Repo: findByTransactionIdAndAppId(550e..., "app_A")
+    API->>Engine: processTransaction(550e...)
+    Engine-->>API: RecoveryPipelineResult (finalState: COMPLETED)
+    API-->>Client: 200 OK (Recovery Result)
+```
+
+### 7.4 Viva Interview Questions & Answers (Plan 12.2)
+
+#### Q5: Why does TAEF return HTTP 404 instead of HTTP 403 when Tenant A requests Tenant B's transaction?
+**Answer:** This is the security design principle of **Information Hiding**. If the server returned `403 Forbidden`, it would confirm to the caller that the transaction ID exists in the system and belongs to someone else. By returning `404 Not Found`, the server reveals nothing about the existence or validity of the resource to unauthorized callers, neutralizing enumeration and probing attacks.
+
+#### Q6: Why doesn't the public API allow an external application to transition a transaction to COMPLETED?
+**Answer:** TAEF is an **autonomous trust and recovery engine**, not merely a database record store. A state of `COMPLETED` represents a mathematically and empirically verified fact that all participants committed. If external clients could force `COMPLETED`, a buggy or malicious client could mark an unpaid order as paid. Transitions to `COMPLETED` or `COMPENSATED` must occur strictly through evidence fusion and verified recovery orchestration.
+

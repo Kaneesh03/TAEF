@@ -9,17 +9,17 @@
 
 ## Current Position
 - **Phase**: Phase 12 (API-First Middleware Integration & Multi-Tenancy Architecture)
-- **Status**: In Progress (Plan 12.1 complete)
+- **Status**: In Progress (Plan 12.1 and Plan 12.2 complete)
 - **Plans**:
   - `12-01-PLAN.md` (Wave 1): ✅ Complete (`12-01-SUMMARY.md`)
-  - `12-02-PLAN.md` (Wave 2): ⬜ Ready for planning/execution
-  - `12-03-PLAN.md` (Wave 3): ⬜ Planned
+  - `12-02-PLAN.md` (Wave 2): ✅ Complete (`12-02-SUMMARY.md`)
+  - `12-03-PLAN.md` (Wave 3): ⬜ Ready for planning/execution
   - `12-04-PLAN.md` (Wave 4): ⬜ Planned
   - `12-05-PLAN.md` (Wave 5): ⬜ Planned
-- **Regression Status**: Zero regressions across 181 automated standard build tests
+- **Regression Status**: Zero regressions across 190 automated standard build tests
 
-## Last Session Summary (Phase 12.1 Execution)
-- Wave 1 (Plan 12.1): Authored Flyway migration `V4__application_tenancy_and_participants.sql` (apps, api_keys, participant_configs tables, app_id on transactions, 'default_app' backfill, indexes), implemented `AppEntity`, `ApiKeyEntity`, `ApiKeyStatus`, `AppRepository`, `ApiKeyRepository`, updated `TransactionEntity` and `TransactionRepository` with tenant scoping, implemented `TenantContext`, `BearerAuthenticationFilter` enforcing `Authorization: Bearer <api-key>`, `AdminSecurityGuard` enforcing `TAEF_ADMIN_MASTER_KEY` with constant-time comparison, `AppProvisioningService` generating `taef_live_<40-hex>` with SHA-256 hashed persistence, and `AdminAppController` (`POST /api/v1/admin/apps`, key rotation with grace period, revocation). Authored 20 new unit tests (181/181 passing) and comprehensive `docs/PHASE_12_LEARNING.md`.
+## Last Session Summary (Phase 12.2 Execution)
+- Wave 2 (Plan 12.2): Implemented versioned public REST API at `/api/v1/transactions` (`TransactionV1Controller`), supporting transaction registration (`POST /api/v1/transactions` -> 201 Created with status `RUNNING`), ambiguous outcome reporting (`POST /api/v1/transactions/{id}/ambiguous` -> 202 Accepted with status `IN_DOUBT`), on-demand recovery triggering (`POST /api/v1/transactions/{id}/recovery/trigger`), status querying (`GET /api/v1/transactions/{id}`), and tenant-scoped audit timeline retrieval (`GET /api/v1/transactions/{id}/audit`). Enforced strict tenant isolation with HTTP 404 information hiding. Updated `TransactionCoordinatorImpl` with tenant-aware overload and `TransactionAuditService` with tenant verification. Authored 9 unit tests in `TransactionV1ControllerTest` and added Section 7 to `docs/PHASE_12_LEARNING.md`. Baseline test suite now at 190/190 passing tests (100% pass rate).
 
 ## Milestone v1.0 Achievements
 1. **Mathematical Evidence Fusion Core (`taef-core`)**: Pure Java 21 implementation of Dempster-Shafer theory of evidence, belief functions, uncertainty modeling, recency decay, and conflict resolution.

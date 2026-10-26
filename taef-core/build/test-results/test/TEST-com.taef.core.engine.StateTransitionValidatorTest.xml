@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="StateTransitionValidator" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:27:56.324Z" hostname="KANEESH_RAINA" time="0.093">
+<testsuite name="StateTransitionValidator" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:37.797Z" hostname="KANEESH_RAINA" time="0.136">
   <properties/>
-  <testcase name="COMPLETED -&gt; RUNNING should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.003"/>
-  <testcase name="COMPLETED -&gt; IN_DOUBT should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="COMPLETED -&gt; RUNNING should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.005"/>
+  <testcase name="COMPLETED -&gt; IN_DOUBT should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.003"/>
   <testcase name="COMPENSATED -&gt; RUNNING should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="COMPENSATED -&gt; VERIFIED_FAILURE should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="CREATED -&gt; VERIFIED_SUCCESS should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="RUNNING -&gt; CREATED should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="VERIFIED_SUCCESS -&gt; RUNNING should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
-  <testcase name="RECOVERY_REQUIRED -&gt; MANUAL_ESCALATION should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.002"/>
-  <testcase name="IN_DOUBT -&gt; COMPLETED should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.0"/>
-  <testcase name="VERIFIED_FAILURE -&gt; COMPLETED should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.002"/>
-  <testcase name="CREATED -&gt; RUNNING should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="RECOVERY_REQUIRED -&gt; MANUAL_ESCALATION should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="IN_DOUBT -&gt; COMPLETED should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="VERIFIED_FAILURE -&gt; COMPLETED should be ILLEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="CREATED -&gt; RUNNING should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.002"/>
   <testcase name="RUNNING -&gt; IN_DOUBT should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="RUNNING -&gt; VERIFIED_SUCCESS should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="RUNNING -&gt; VERIFIED_FAILURE should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
-  <testcase name="IN_DOUBT -&gt; VERIFIED_SUCCESS should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.002"/>
+  <testcase name="IN_DOUBT -&gt; VERIFIED_SUCCESS should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="IN_DOUBT -&gt; VERIFIED_FAILURE should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="IN_DOUBT -&gt; RECOVERY_REQUIRED should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="IN_DOUBT -&gt; MANUAL_ESCALATION should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="RECOVERY_REQUIRED -&gt; VERIFIED_SUCCESS should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="RECOVERY_REQUIRED -&gt; VERIFIED_FAILURE should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
   <testcase name="VERIFIED_SUCCESS -&gt; COMPLETED should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
-  <testcase name="VERIFIED_FAILURE -&gt; COMPENSATED should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.001"/>
+  <testcase name="VERIFIED_FAILURE -&gt; COMPENSATED should be LEGAL" classname="com.taef.core.engine.StateTransitionValidatorTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.ecommerce.controller.ProductControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:28:08.299Z" hostname="KANEESH_RAINA" time="1.829">
+<testsuite name="com.taef.server.ecommerce.controller.ProductControllerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:53.025Z" hostname="KANEESH_RAINA" time="1.687">
   <properties/>
-  <testcase name="GET /api/products/{id} returns 200 OK when product exists" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="1.769"/>
-  <testcase name="GET /api/products/{id} returns 404 NOT FOUND when product does not exist" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.019"/>
-  <testcase name="GET /api/products returns 200 OK with list of products" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.036"/>
-  <system-out><![CDATA[08:28:09.574 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-08:28:09.579 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-08:28:09.585 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 5 ms
-08:28:10.086 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-08:28:10.086 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-08:28:10.086 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
-08:28:10.104 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-08:28:10.105 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-08:28:10.105 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+  <testcase name="GET /api/products/{id} returns 200 OK when product exists" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="1.635"/>
+  <testcase name="GET /api/products/{id} returns 404 NOT FOUND when product does not exist" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.017"/>
+  <testcase name="GET /api/products returns 200 OK with list of products" classname="com.taef.server.ecommerce.controller.ProductControllerTest" time="0.032"/>
+  <system-out><![CDATA[08:49:54.207 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+08:49:54.211 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+08:49:54.217 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 5 ms
+08:49:54.675 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+08:49:54.675 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+08:49:54.675 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+08:49:54.690 [Test worker] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+08:49:54.691 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+08:49:54.691 [Test worker] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

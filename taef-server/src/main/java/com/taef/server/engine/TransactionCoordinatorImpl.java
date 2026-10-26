@@ -34,15 +34,27 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
     @Override
     @Transactional
     public String createTransaction(String orderId, List<String> resourceIds) {
+        String tenantId = com.taef.server.security.TenantContext.isPresent()
+                ? com.taef.server.security.TenantContext.getCurrentTenant()
+                : "default_app";
+        return createTransaction(tenantId, orderId, resourceIds);
+    }
+
+    @Transactional
+    public String createTransaction(String appId, String orderId, List<String> resourceIds) {
         UUID transactionId = UUID.randomUUID();
         Instant now = Instant.now();
+        String effectiveAppId = (appId != null && !appId.isBlank()) ? appId.trim() : "default_app";
 
         TransactionEntity entity = new TransactionEntity(
                 transactionId,
+                effectiveAppId,
                 orderId,
                 TransactionState.CREATED,
                 now,
-                now
+                now,
+                0,
+                null
         );
         transactionRepository.save(entity);
 

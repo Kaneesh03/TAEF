@@ -60,10 +60,24 @@ public class TransactionAuditService {
 
     @Transactional(readOnly = true)
     public TransactionAuditResponse buildAuditTimeline(String transactionId) {
+        String tenantId = com.taef.server.security.TenantContext.isPresent()
+                ? com.taef.server.security.TenantContext.getCurrentTenant()
+                : null;
+        return buildAuditTimeline(transactionId, tenantId);
+    }
+
+    @Transactional(readOnly = true)
+    public TransactionAuditResponse buildAuditTimeline(String transactionId, String expectedAppId) {
         UUID uuid = parseUuid(transactionId);
 
         TransactionEntity tx = transactionRepository.findById(uuid)
                 .orElseThrow(() -> new NoSuchElementException("transaction not found"));
+
+        if (expectedAppId != null && !expectedAppId.isBlank()) {
+            if (!expectedAppId.equals(tx.getAppId())) {
+                throw new NoSuchElementException("transaction not found");
+            }
+        }
 
         TransactionSummary txSummary = new TransactionSummary(
                 tx.getTransactionId().toString(),

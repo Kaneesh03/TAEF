@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.engine.RecoveryWorkerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:28:10.212Z" hostname="KANEESH_RAINA" time="0.045">
+<testsuite name="com.taef.server.engine.RecoveryWorkerTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-10-26T08:49:54.785Z" hostname="KANEESH_RAINA" time="0.039">
   <properties/>
-  <testcase name="Claim Exclusivity: Candidates that cannot be claimed are safely skipped" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.014"/>
-  <testcase name="Housekeeping Error Isolation: Exception in lease reclamation does not abort candidate recovery" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.007"/>
+  <testcase name="Claim Exclusivity: Candidates that cannot be claimed are safely skipped" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.01"/>
+  <testcase name="Housekeeping Error Isolation: Exception in lease reclamation does not abort candidate recovery" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.006"/>
   <testcase name="Scheduled Gating: scheduledSweep returns immediately when worker is disabled" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.001"/>
-  <testcase name="Batch Sizing: Strictly caps candidate processing at batchSize to prevent runaway claiming" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.007"/>
-  <testcase name="Candidate Error Isolation: Failure on one candidate does not abort subsequent candidates" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.011"/>
-  <system-out><![CDATA[08:28:10.221 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
-08:28:10.222 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
-08:28:10.222 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 14aab87a-f976-4cfe-bf45-865f70b0bb04 for recovery; starting pipeline execution
-08:28:10.223 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 14aab87a-f976-4cfe-bf45-865f70b0bb04: success=true, outcomeState=COMPLETED, status=null
-08:28:10.223 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=2, claimed=1, processed=1, failed=0, durationMs=2, reclaimedLeases=2, escalated=0
-08:28:10.231 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
-08:28:10.231 [Test worker] ERROR com.taef.server.engine.RecoveryWorker -- Housekeeping: Failed to reclaim expired resource leases: Simulated lease reclamation DB lock timeout
+  <testcase name="Batch Sizing: Strictly caps candidate processing at batchSize to prevent runaway claiming" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.011"/>
+  <testcase name="Candidate Error Isolation: Failure on one candidate does not abort subsequent candidates" classname="com.taef.server.engine.RecoveryWorkerTest" time="0.006"/>
+  <system-out><![CDATA[08:49:54.790 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
+08:49:54.790 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
+08:49:54.790 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate b6eed924-cc51-42bb-8219-b6ba81ba4628 for recovery; starting pipeline execution
+08:49:54.791 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction b6eed924-cc51-42bb-8219-b6ba81ba4628: success=true, outcomeState=COMPLETED, status=null
+08:49:54.791 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=2, claimed=1, processed=1, failed=0, durationMs=1, reclaimedLeases=2, escalated=0
+08:49:54.799 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
+08:49:54.799 [Test worker] ERROR com.taef.server.engine.RecoveryWorker -- Housekeeping: Failed to reclaim expired resource leases: Simulated lease reclamation DB lock timeout
 java.lang.RuntimeException: Simulated lease reclamation DB lock timeout
 	at com.taef.server.engine.RecoveryWorkerTest$StubResourceManager.reclaimExpired(RecoveryWorkerTest.java:197)
 	at com.taef.server.engine.RecoveryWorker.runRecoveryCycle(RecoveryWorker.java:87)
@@ -99,37 +99,37 @@ java.lang.RuntimeException: Simulated lease reclamation DB lock timeout
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
-08:28:10.235 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate b516cb7a-862b-4bed-a54e-fdb84d604d8b for recovery; starting pipeline execution
-08:28:10.236 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction b516cb7a-862b-4bed-a54e-fdb84d604d8b: success=true, outcomeState=COMPLETED, status=null
-08:28:10.236 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=1, claimed=1, processed=1, failed=0, durationMs=5, reclaimedLeases=0, escalated=0
-08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
-08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
-08:28:10.242 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate f4ac5335-d7e5-4a90-be0b-c968c7b1fd42 for recovery; starting pipeline execution
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction f4ac5335-d7e5-4a90-be0b-c968c7b1fd42: success=true, outcomeState=COMPLETED, status=null
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 0fe1e608-cc38-4354-98b6-425c15854cdb for recovery; starting pipeline execution
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 0fe1e608-cc38-4354-98b6-425c15854cdb: success=true, outcomeState=COMPLETED, status=null
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 509bdede-4cb3-44ad-9e15-f17251e17ff8 for recovery; starting pipeline execution
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 509bdede-4cb3-44ad-9e15-f17251e17ff8: success=true, outcomeState=COMPLETED, status=null
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate a78a2313-74de-47d3-9a0d-356886fd9f73 for recovery; starting pipeline execution
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction a78a2313-74de-47d3-9a0d-356886fd9f73: success=true, outcomeState=COMPLETED, status=null
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 011fdf18-7be5-46a8-b8ef-aa8d4f0c0164 for recovery; starting pipeline execution
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 011fdf18-7be5-46a8-b8ef-aa8d4f0c0164: success=true, outcomeState=COMPLETED, status=null
-08:28:10.243 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 15ffb659-9d57-46b5-b022-b44b5ed42487 for recovery; starting pipeline execution
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 15ffb659-9d57-46b5-b022-b44b5ed42487: success=true, outcomeState=COMPLETED, status=null
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 2e8277a9-6212-4c43-bfe7-bc05886e80b2 for recovery; starting pipeline execution
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 2e8277a9-6212-4c43-bfe7-bc05886e80b2: success=true, outcomeState=COMPLETED, status=null
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate e2cfe793-b643-4cd3-8b39-2d8d1a2a753d for recovery; starting pipeline execution
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction e2cfe793-b643-4cd3-8b39-2d8d1a2a753d: success=true, outcomeState=COMPLETED, status=null
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 8dbf08b6-b98e-44eb-bc4e-ae0011609998 for recovery; starting pipeline execution
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 8dbf08b6-b98e-44eb-bc4e-ae0011609998: success=true, outcomeState=COMPLETED, status=null
-08:28:10.244 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 20fba0ab-49b2-45a3-bcf0-fcf3f1048a06 for recovery; starting pipeline execution
-08:28:10.245 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 20fba0ab-49b2-45a3-bcf0-fcf3f1048a06: success=true, outcomeState=COMPLETED, status=null
-08:28:10.245 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=15, claimed=10, processed=10, failed=0, durationMs=3, reclaimedLeases=2, escalated=0
-08:28:10.248 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
-08:28:10.248 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
-08:28:10.248 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 9c25885f-5158-49a7-97a7-10d401a04828 for recovery; starting pipeline execution
-08:28:10.250 [Test worker] ERROR com.taef.server.engine.RecoveryWorker -- Unhandled error processing recovery candidate 9c25885f-5158-49a7-97a7-10d401a04828: Simulated candidate failure for 9c25885f-5158-49a7-97a7-10d401a04828
-java.lang.RuntimeException: Simulated candidate failure for 9c25885f-5158-49a7-97a7-10d401a04828
+08:49:54.802 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate f7bc678e-8111-430d-88f9-cd7e29ff9b1a for recovery; starting pipeline execution
+08:49:54.803 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction f7bc678e-8111-430d-88f9-cd7e29ff9b1a: success=true, outcomeState=COMPLETED, status=null
+08:49:54.803 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=1, claimed=1, processed=1, failed=0, durationMs=4, reclaimedLeases=0, escalated=0
+08:49:54.808 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
+08:49:54.809 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
+08:49:54.809 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 9f87e1c6-b941-4ed7-95cd-904bdb5ce317 for recovery; starting pipeline execution
+08:49:54.809 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 9f87e1c6-b941-4ed7-95cd-904bdb5ce317: success=true, outcomeState=COMPLETED, status=null
+08:49:54.809 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 97875001-5c0e-4325-a51f-deca69dfa698 for recovery; starting pipeline execution
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 97875001-5c0e-4325-a51f-deca69dfa698: success=true, outcomeState=COMPLETED, status=null
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate f26cb402-3f55-42ef-a393-cd695e64e70a for recovery; starting pipeline execution
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction f26cb402-3f55-42ef-a393-cd695e64e70a: success=true, outcomeState=COMPLETED, status=null
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 311153cd-7e4c-451a-9d17-ced31cfb7717 for recovery; starting pipeline execution
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 311153cd-7e4c-451a-9d17-ced31cfb7717: success=true, outcomeState=COMPLETED, status=null
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate a26129a3-4650-42a9-a054-8ca187d8919f for recovery; starting pipeline execution
+08:49:54.810 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction a26129a3-4650-42a9-a054-8ca187d8919f: success=true, outcomeState=COMPLETED, status=null
+08:49:54.811 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 490a69c7-741e-47f2-9396-f83326f6d9b8 for recovery; starting pipeline execution
+08:49:54.811 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 490a69c7-741e-47f2-9396-f83326f6d9b8: success=true, outcomeState=COMPLETED, status=null
+08:49:54.811 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate ea5c8124-cd55-4b3e-a616-4f606343059d for recovery; starting pipeline execution
+08:49:54.811 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction ea5c8124-cd55-4b3e-a616-4f606343059d: success=true, outcomeState=COMPLETED, status=null
+08:49:54.812 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 55627bea-4c90-496a-8c83-6e776fc02f7e for recovery; starting pipeline execution
+08:49:54.812 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 55627bea-4c90-496a-8c83-6e776fc02f7e: success=true, outcomeState=COMPLETED, status=null
+08:49:54.812 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate e1a1d2c2-0ca6-4c81-bdc4-1d9ec7a6e85a for recovery; starting pipeline execution
+08:49:54.812 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction e1a1d2c2-0ca6-4c81-bdc4-1d9ec7a6e85a: success=true, outcomeState=COMPLETED, status=null
+08:49:54.815 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 374edcf4-9622-45cb-a055-1d860eb6ad51 for recovery; starting pipeline execution
+08:49:54.816 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 374edcf4-9622-45cb-a055-1d860eb6ad51: success=true, outcomeState=COMPLETED, status=null
+08:49:54.816 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=15, claimed=10, processed=10, failed=0, durationMs=8, reclaimedLeases=2, escalated=0
+08:49:54.820 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Starting recovery worker cycle (batchSize=10)
+08:49:54.820 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Housekeeping: Reclaimed 2 expired resource lease(s)
+08:49:54.820 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate d4666054-1291-4824-b417-d91d255df5d2 for recovery; starting pipeline execution
+08:49:54.821 [Test worker] ERROR com.taef.server.engine.RecoveryWorker -- Unhandled error processing recovery candidate d4666054-1291-4824-b417-d91d255df5d2: Simulated candidate failure for d4666054-1291-4824-b417-d91d255df5d2
+java.lang.RuntimeException: Simulated candidate failure for d4666054-1291-4824-b417-d91d255df5d2
 	at com.taef.server.engine.RecoveryWorkerTest$StubAutonomousRecoveryPipeline.processTransaction(RecoveryWorkerTest.java:163)
 	at com.taef.server.engine.RecoveryWorker.runRecoveryCycle(RecoveryWorker.java:141)
 	at com.taef.server.engine.RecoveryWorkerTest.runRecoveryCycle_isolatesCandidateErrors(RecoveryWorkerTest.java:77)
@@ -215,9 +215,9 @@ java.lang.RuntimeException: Simulated candidate failure for 9c25885f-5158-49a7-9
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
-08:28:10.253 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 76d22006-5096-434b-9701-21705d3110ad for recovery; starting pipeline execution
-08:28:10.253 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 76d22006-5096-434b-9701-21705d3110ad: success=true, outcomeState=COMPLETED, status=null
-08:28:10.254 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=2, claimed=2, processed=1, failed=1, durationMs=6, reclaimedLeases=2, escalated=0
+08:49:54.825 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Claimed candidate 390ca954-ca09-4517-aba3-5862336d8e25 for recovery; starting pipeline execution
+08:49:54.825 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Pipeline completed for transaction 390ca954-ca09-4517-aba3-5862336d8e25: success=true, outcomeState=COMPLETED, status=null
+08:49:54.825 [Test worker] INFO com.taef.server.engine.RecoveryWorker -- Completed recovery worker cycle: detected=2, claimed=2, processed=1, failed=1, durationMs=5, reclaimedLeases=2, escalated=0
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
