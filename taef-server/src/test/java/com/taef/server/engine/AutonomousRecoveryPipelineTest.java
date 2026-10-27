@@ -189,7 +189,62 @@ class AutonomousRecoveryPipelineTest {
         assertThat(evidenceCollector.collectCount).isEqualTo(0);
     }
 
+    @Test
+    @DisplayName("Participant Dispatch: Pipeline dispatches recovery actions when dispatcher is present")
+    void processTransaction_withDispatcher_invokesRecoveryDispatch() {
+        StubParticipantRecoveryDispatcher dispatcher = new StubParticipantRecoveryDispatcher();
+        AutonomousRecoveryPipeline dispatchPipeline = new AutonomousRecoveryPipeline(
+                evidenceCollector,
+                recoveryExecutionService,
+                resourceReconciliationService,
+                transactionRepository,
+                dispatcher
+        );
+
+        RecoveryDecision decision = new RecoveryDecision(
+                RecoveryDecisionType.VERIFY_SUCCESS, ReportedState.SUCCESS, 0.95, 0.80, "High confidence commit", false
+        );
+        recoveryExecutionService.nextResult = new RecoveryExecutionResult(
+                txId, decision, RecoveryExecutionStatus.APPLIED, TransactionState.IN_DOUBT, TransactionState.VERIFIED_SUCCESS, "Transitioned to VERIFIED_SUCCESS"
+        );
+
+        resourceReconciliationService.nextResult = new ResourceReconciliationService.ReconciliationExecutionResult(
+                txId, TransactionState.VERIFIED_SUCCESS, TransactionState.COMPLETED,
+                ReconciliationStatus.RECONCILED, 2, "2 reservations committed"
+        );
+
+        AutonomousRecoveryPipeline.RecoveryPipelineResult result = dispatchPipeline.processTransaction(txId);
+
+        assertThat(result.success()).isTrue();
+        assertThat(dispatcher.dispatchCount).isEqualTo(1);
+        assertThat(dispatcher.lastTxId).isEqualTo(txId);
+        assertThat(dispatcher.lastDecision).isEqualTo(RecoveryDecisionType.VERIFY_SUCCESS);
+    }
+
     // --- Lightweight test doubles (ByteBuddy / Mockito immune) ---
+
+    static class StubParticipantRecoveryDispatcher extends com.taef.server.recovery.ParticipantRecoveryDispatcher {
+        int dispatchCount = 0;
+        String lastAppId;
+        String lastTxId;
+        RecoveryDecisionType lastDecision;
+
+        StubParticipantRecoveryDispatcher() {
+            super(org.mockito.Mockito.mock(com.taef.server.participant.ParticipantConfigRepository.class));
+        }
+
+        @Override
+        public List<com.taef.server.recovery.ParticipantRecoveryResult> dispatchRecovery(
+                String appId, String transactionId, RecoveryDecisionType decision) {
+            dispatchCount++;
+            lastAppId = appId;
+            lastTxId = transactionId;
+            lastDecision = decision;
+            return List.of(com.taef.server.recovery.ParticipantRecoveryResult.success(
+                    "part-1", com.taef.server.recovery.ParticipantRecoveryAction.CONFIRM, "key-1", 200, "OK"
+            ));
+        }
+    }
 
     static class StubEvidenceCollector implements EvidenceCollector {
         boolean throwException = false;

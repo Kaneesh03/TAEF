@@ -8,17 +8,20 @@ import com.taef.core.model.RecoveryExecutionStatus;
 import com.taef.core.model.TransactionState;
 import com.taef.server.persistence.TransactionEntity;
 import com.taef.server.persistence.TransactionRepository;
+import com.taef.server.recovery.ParticipantRecoveryDispatcher;
+import com.taef.server.recovery.ParticipantRecoveryResult;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Orchestrates the end-to-end recovery pipeline for a single distributed transaction:
- * Evidence Collection &rarr; Fusion &amp; Decision &rarr; Decision Execution &rarr; Resource Reconciliation.
+ * Evidence Collection &rarr; Fusion &amp; Decision &rarr; Decision Execution &rarr; Resource Reconciliation &rarr; Participant Dispatch.
  *
  * <p><b>Database Boundaries:</b> This service is explicitly NOT annotated with {@code @Transactional}.
  * Keeping the orchestrator non-transactional ensures that no database connections or row locks are held
@@ -34,17 +37,28 @@ public class AutonomousRecoveryPipeline {
     private final RecoveryExecutionService recoveryExecutionService;
     private final ResourceReconciliationService resourceReconciliationService;
     private final TransactionRepository transactionRepository;
+    private final ParticipantRecoveryDispatcher participantRecoveryDispatcher;
+
+    public AutonomousRecoveryPipeline(
+            EvidenceCollector evidenceCollector,
+            RecoveryExecutionService recoveryExecutionService,
+            ResourceReconciliationService resourceReconciliationService,
+            TransactionRepository transactionRepository) {
+        this(evidenceCollector, recoveryExecutionService, resourceReconciliationService, transactionRepository, null);
+    }
 
     @org.springframework.beans.factory.annotation.Autowired
     public AutonomousRecoveryPipeline(
             EvidenceCollector evidenceCollector,
             RecoveryExecutionService recoveryExecutionService,
             ResourceReconciliationService resourceReconciliationService,
-            TransactionRepository transactionRepository) {
+            TransactionRepository transactionRepository,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) ParticipantRecoveryDispatcher participantRecoveryDispatcher) {
         this.evidenceCollector = Objects.requireNonNull(evidenceCollector, "evidenceCollector must not be null");
         this.recoveryExecutionService = Objects.requireNonNull(recoveryExecutionService, "recoveryExecutionService must not be null");
         this.resourceReconciliationService = Objects.requireNonNull(resourceReconciliationService, "resourceReconciliationService must not be null");
         this.transactionRepository = Objects.requireNonNull(transactionRepository, "transactionRepository must not be null");
+        this.participantRecoveryDispatcher = participantRecoveryDispatcher;
     }
 
     /**
@@ -55,6 +69,7 @@ public class AutonomousRecoveryPipeline {
         this.recoveryExecutionService = null;
         this.resourceReconciliationService = null;
         this.transactionRepository = null;
+        this.participantRecoveryDispatcher = null;
     }
 
     /**
@@ -114,6 +129,20 @@ public class AutonomousRecoveryPipeline {
                 finalState = reconResult.stateAfter();
                 message = execResult.getReason() + " | Reconciliation: " + reconResult.message();
                 log.info("Resource reconciliation for transaction {} resulted in state {}", transactionId, finalState);
+
+                // Stage 4: Remote participant recovery action dispatch
+                if (participantRecoveryDispatcher != null && decisionType != null) {
+                    try {
+                        String appId = entityOpt.get().getAppId();
+                        List<ParticipantRecoveryResult> dispatchResults =
+                                participantRecoveryDispatcher.dispatchRecovery(appId, transactionId, decisionType);
+                        log.info("Dispatched recovery actions to {} participant(s) for transaction {}",
+                                dispatchResults.size(), transactionId);
+                    } catch (Exception dispatchEx) {
+                        log.error("Error during participant recovery dispatch for transaction {}: {}",
+                                transactionId, dispatchEx.getMessage(), dispatchEx);
+                    }
+                }
             }
 
             boolean success = (finalState == TransactionState.COMPLETED || finalState == TransactionState.COMPENSATED);

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.simulator.controller.OrderServiceSimTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-26T09:11:10.292Z" hostname="KANEESH_RAINA" time="0.116">
+<testsuite name="com.taef.simulator.controller.OrderServiceSimTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-10-27T13:03:03.085Z" hostname="KANEESH_RAINA" time="0.076">
   <properties/>
-  <testcase name="Legacy GET /order/{id}/status returns UNKNOWN for unset id" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.001"/>
-  <testcase name="POST /order/create normal execution returns 200 OK and sets status to SUCCESS" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.101"/>
+  <testcase name="Legacy GET /order/{id}/status returns UNKNOWN for unset id" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.002"/>
+  <testcase name="POST /order/create normal execution returns 200 OK and sets status to SUCCESS" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.06"/>
   <testcase name="Legacy PUT /order/{id}/status rejects invalid status values with 400" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.003"/>
   <testcase name="POST /order/create with TIMEOUT fault mode returns 504 and sets status to SUCCESS" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.001"/>
   <testcase name="POST /order/create with FAILED fault mode returns 400 and sets status to FAILED" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.001"/>
-  <testcase name="Legacy PUT /order/{id}/status sets status and GET retrieves it" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.001"/>
+  <testcase name="Legacy PUT /order/{id}/status sets status and GET retrieves it" classname="com.taef.simulator.controller.OrderServiceSimTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

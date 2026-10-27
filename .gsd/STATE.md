@@ -9,17 +9,17 @@
 
 ## Current Position
 - **Phase**: Phase 12 (API-First Middleware Integration & Multi-Tenancy Architecture)
-- **Status**: In Progress (Plans 12.1, 12.2, and 12.3 complete)
+- **Status**: In Progress (Plans 12.1, 12.2, 12.3, and 12.4 complete)
 - **Plans**:
   - `12-01-PLAN.md` (Wave 1): ✅ Complete (`12-01-SUMMARY.md`)
   - `12-02-PLAN.md` (Wave 2): ✅ Complete (`12-02-SUMMARY.md`)
   - `12-03-PLAN.md` (Wave 3): ✅ Complete (`12-03-SUMMARY.md`)
-  - `12-04-PLAN.md` (Wave 4): ⬜ Ready for planning/execution
-  - `12-05-PLAN.md` (Wave 5): ⬜ Planned
-- **Regression Status**: Zero regressions across 213 automated standard build tests
+  - `12-04-PLAN.md` (Wave 4): ✅ Complete (`12-04-SUMMARY.md`)
+  - `12-05-PLAN.md` (Wave 5): ⬜ Ready for planning/execution
+- **Regression Status**: Zero regressions across 223 automated standard build tests
 
-## Last Session Summary (Phase 12.3 Execution)
-- Wave 3 (Plan 12.3): Implemented `SSRFProtectionEngine` & `SsrfProtectionException` blocking loopback (`127.0.0.0/8`, `::1`), RFC 1918 private subnets (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local/cloud metadata (`169.254.0.0/16`, `169.254.169.254`), and DNS rebinding attacks. Implemented `ParticipantConfigEntity`, `ParticipantConfigRepository`, DTOs (`RegisterParticipantV1Request`, `ParticipantConfigV1Response`), and `ParticipantConfigController` (`POST`, `GET`, `DELETE` at `/api/v1/participants`) with tenant isolation and 404 information hiding. Implemented `DynamicParticipantEvidenceSource` and `TenantParticipantRegistry`, wiring them into `EvidenceCollectorImpl` to resolve tenant-specific participant sources. Authored 23 new unit tests (213/213 passing across all modules) and documented Section 8 in `docs/PHASE_12_LEARNING.md`.
+## Last Session Summary (Phase 12.4 Execution)
+- Wave 4 (Plan 12.4): Implemented `ParticipantRecoveryAction` enum, `ParticipantRecoveryCommand`, `ParticipantRecoveryResult`, and `ParticipantRecoveryDispatcher` with stable deterministic idempotency key generation (`taef-rec-{appId}-{txId}-{participantId}-{action}`) and contract-driven validation against participant `supported_actions`. Integrated Stage 4 participant recovery dispatch into `AutonomousRecoveryPipeline`, notifying remote participants upon reaching `VERIFIED_SUCCESS` (CONFIRM) or `VERIFIED_FAILURE` (CANCEL/COMPENSATE). Decoupled background workers from HTTP `TenantContext` ThreadLocals. Authored 10 new unit tests (223/223 passing across all modules) and documented Section 9 in `docs/PHASE_12_LEARNING.md`.
 
 ## Milestone v1.0 Achievements
 1. **Mathematical Evidence Fusion Core (`taef-core`)**: Pure Java 21 implementation of Dempster-Shafer theory of evidence, belief functions, uncertainty modeling, recency decay, and conflict resolution.

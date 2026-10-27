@@ -319,4 +319,84 @@ Rather than compiling separate Java classes for every new participant, TAEF prov
 #### Q8: How does TAEF protect against DNS rebinding attacks?
 **Answer:** In a DNS rebinding attack, an attacker configures an authoritative DNS server to return an allowed public IP address during validation, and moments later return `127.0.0.1` or `169.254.169.254`. TAEF thwarts this by performing explicit DNS resolution via `InetAddress.getAllByName(host)` and validating every resolved IP address against loopback, private subnets (RFC 1918), and link-local ranges before approving the configuration.
 
+---
+
+## 9. Safe Recovery Action Dispatch, Idempotency & Worker Decoupling (Plan 12.4)
+
+### 9.1 The Problem of Remote Execution Over Unreliable Networks
+
+Once TAEF's mathematical evidence fusion engine reaches a recovery verdict (`VERIFY_SUCCESS` &rarr; `COMMIT`, or `VERIFY_FAILURE` &rarr; `ROLLBACK`), the engine must notify external participants (e.g., Payment Gateway, Warehouse Inventory, Shipping Service) to reconcile their local state.
+
+However, distributed networks are inherently unreliable:
+- An HTTP `POST /cancel` call may reach the payment gateway and process the cancellation, but the TCP connection may drop before the HTTP 200 response reaches TAEF.
+- If TAEF assumes the call failed and retries, a naive participant might charge or refund twice!
+
+This requires the canonical distributed systems pattern: **At-Least-Once Delivery + Idempotent Processing**.
+
+```
+[TAEF Recovery Dispatcher] --(POST /cancel + Idempotency-Key)--> [Participant Service]
+         ^                                                             |
+         |------------------(Re-send same Key on timeout)--------------|
+```
+
+---
+
+### 9.2 Stable Deterministic Idempotency Keys
+
+TAEF enforces a stable, deterministic idempotency key format implemented in [ParticipantRecoveryDispatcher.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/recovery/ParticipantRecoveryDispatcher.java):
+
+$$\text{IdempotencyKey} = \text{"taef-rec-" } + \text{appId} + \text{"-"} + \text{transactionId} + \text{"-"} + \text{participantId} + \text{"-"} + \text{action}$$
+
+Example:
+`taef-rec-ecommerce_store-550e8400-e29b-41d4-a716-446655440000-payment_gateway-cancel`
+
+#### Why is this formula powerful?
+1. **Zero Randomness / Stable Across Retries:** Unlike generating a random UUID on each attempt (`UUID.randomUUID()`), this key is purely functional. If TAEF retries the recovery action 10 times due to network drops, all 10 HTTP requests carry the **exact same key**.
+2. **Multi-Tenant & Participant Scoped:** Includes `appId` and `participantId` to ensure no two tenants or participants can ever collide on keys.
+3. **Dual Transmission:** The key is sent both as an HTTP header (`Idempotency-Key`) and inside the JSON request body, allowing standard HTTP gateways and application handlers to deduplicate seamlessly.
+
+---
+
+### 9.3 Contract Validation vs. Blind Execution
+
+A dangerous architectural flaw in many recovery engines is **blind execution**: sending whatever action seems logical without verifying whether the participant can handle it.
+
+TAEF strictly validates every action against the participant's declared contract in [ParticipantConfigEntity.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/participant/ParticipantConfigEntity.java):
+1. **Decision Mapping:**
+   - `VERIFY_SUCCESS` &rarr; Requires `CONFIRM`.
+   - `VERIFY_FAILURE` &rarr; Evaluates `CANCEL`, falling back to `COMPENSATE`.
+   - `WAIT` or `MANUAL_ESCALATION` &rarr; Skips participant dispatch entirely.
+2. **Contract Guard:**
+   - Before dispatching, TAEF checks `config.supportsAction(action)`.
+   - If a participant only supports `CANCEL` and TAEF decides `VERIFY_SUCCESS` (needs `CONFIRM`), TAEF does **not** make an invalid HTTP call. It logs a contract violation warning and records a failed validation result (`HTTP 400`).
+3. **Optional Recovery Endpoints:**
+   - If a participant only serves as a read-only evidence reporter and has no `recoveryActionPath` configured, TAEF gracefully marks the action as `SKIPPED` (`HTTP 204`) rather than failing the recovery pipeline.
+
+---
+
+### 9.4 Background Worker Decoupling (ThreadLocal Hazards)
+
+In modern web frameworks like Spring Boot, request-scoped data (like the authenticated tenant in `TenantContext`) is stored in `ThreadLocal` variables tied to the incoming HTTP request thread.
+
+#### The Hazard:
+Background worker daemons—such as [RecoveryWorker.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/engine/RecoveryWorker.java) and [AutonomousRecoveryPipeline.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/engine/AutonomousRecoveryPipeline.java)—run on scheduled background thread pools (`@Scheduled`).
+- If background workers tried to read `TenantContext.getCurrentTenant()`, they would read `null` (or worse, stale data left behind by a recycled thread!).
+
+#### The Architectural Solution:
+TAEF enforces **complete worker decoupling**:
+- All background pipeline methods accept explicit parameters (`appId`, `transactionId`).
+- `AutonomousRecoveryPipeline` reads the true tenant owner directly from the database record: `transactionEntity.getAppId()`.
+- ThreadLocal state remains strictly isolated to HTTP controller threads, preventing thread-pool cross-contamination.
+
+---
+
+### 9.5 Viva Interview Questions & Answers (Plan 12.4)
+
+#### Q9: Why must idempotency keys be deterministic rather than random UUIDs?
+**Answer:** If an idempotency key were generated as a random UUID on every dispatch attempt, retrying a timed-out HTTP request would send a new key. The downstream participant would treat the retry as a brand-new operation instead of a replay, potentially causing double charges or double refunds. A deterministic key derived from `(appId, transactionId, participantId, action)` guarantees identical keys across retries, enabling the participant to safely deduplicate.
+
+#### Q10: Why shouldn't background recovery daemons rely on ThreadLocal tenant contexts?
+**Answer:** `ThreadLocal` variables are bound to the specific thread executing an HTTP request. Background recovery workers run on separate scheduled worker thread pools where no HTTP request exists. Relying on `ThreadLocal` in background workers causes `NullPointerException`s or, worse, thread-pool pollution where a thread reuses a previous tenant's credentials. Passing `appId` explicitly from the persisted `TransactionEntity` guarantees safety and thread independence.
+
+
 

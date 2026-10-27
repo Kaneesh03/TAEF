@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.ecommerce.service.ProductServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-26T09:11:02.678Z" hostname="KANEESH_RAINA" time="0.026">
+<testsuite name="com.taef.server.ecommerce.service.ProductServiceTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-10-27T13:02:56.160Z" hostname="KANEESH_RAINA" time="0.022">
   <properties/>
-  <testcase name="getProductById returns mapped DTO when product exists" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.012"/>
-  <testcase name="getProductById returns empty optional when product does not exist" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.003"/>
+  <testcase name="getProductById returns mapped DTO when product exists" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.01"/>
+  <testcase name="getProductById returns empty optional when product does not exist" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.001"/>
   <testcase name="getAllProducts returns empty list when repository is empty" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.002"/>
   <testcase name="getAllProducts returns mapped DTOs when repository contains products" classname="com.taef.server.ecommerce.service.ProductServiceTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
