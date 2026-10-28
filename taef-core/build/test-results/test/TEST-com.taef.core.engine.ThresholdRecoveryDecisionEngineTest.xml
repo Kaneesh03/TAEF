@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-10-27T13:02:29.069Z" hostname="KANEESH_RAINA" time="0.136">
+<testsuite name="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-10-28T04:27:06.041Z" hostname="KANEESH_RAINA" time="0.192">
   <properties/>
   <testcase name="testExactlyHighThreshold_returnsVerify()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.005"/>
-  <testcase name="testConfigValidation_rejectsInvalidThresholds()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.01"/>
+  <testcase name="testConfigValidation_rejectsInvalidThresholds()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.011"/>
   <testcase name="testHighConfidenceFailed_returnsVerifyFailure()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
-  <testcase name="testDoesNotMutateFusionResult()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
+  <testcase name="testDoesNotMutateFusionResult()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
   <testcase name="testExactlyLowThreshold_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
-  <testcase name="testDefaultConfig_hasSensibleDefaults()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
-  <testcase name="testMidConfidenceSuccess_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
+  <testcase name="testDefaultConfig_hasSensibleDefaults()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.003"/>
+  <testcase name="testMidConfidenceSuccess_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.003"/>
   <testcase name="testUnknownLowConfidence_returnsManualEscalation()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
   <testcase name="testLowConfidenceSuccess_returnsManualEscalation()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
   <testcase name="testDeterministicOutput_producesIdenticalDecision()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.006"/>
   <testcase name="testUnknownMidConfidence_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
   <testcase name="testHighConfidenceSuccess_returnsVerifySuccess()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
-  <testcase name="testUnknownDominantHighConfidence_returnsManualEscalation()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.0"/>
+  <testcase name="testUnknownDominantHighConfidence_returnsManualEscalation()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
   <testcase name="testNullFusionResult_throwsNullPointerException()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
-  <testcase name="testTimeComplexityIsO1()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.079"/>
-  <testcase name="testMidConfidenceFailed_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
+  <testcase name="testTimeComplexityIsO1()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.129"/>
+  <testcase name="testMidConfidenceFailed_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
   <testcase name="testLowConfidenceFailed_returnsManualEscalation()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
-  <testcase name="testEmptyEvidenceResult_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
+  <testcase name="testEmptyEvidenceResult_returnsWait()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.002"/>
   <testcase name="testNanConfidence_returnsManualEscalationSafely()" classname="com.taef.core.engine.ThresholdRecoveryDecisionEngineTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

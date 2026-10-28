@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.core.engine.StandardResourceReconcilerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-27T13:02:28.847Z" hostname="KANEESH_RAINA" time="0.106">
+<testsuite name="com.taef.core.engine.StandardResourceReconcilerTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-10-28T04:27:05.713Z" hostname="KANEESH_RAINA" time="0.136">
   <properties/>
-  <testcase name="VERIFIED_SUCCESS handles commit failure by stopping and returning FAILED with partial count" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.004"/>
+  <testcase name="VERIFIED_SUCCESS handles commit failure by stopping and returning FAILED with partial count" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.005"/>
   <testcase name="reconcile throws NullPointerException when transactionId is null" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
   <testcase name="VERIFIED_SUCCESS commits all reservations and returns RECONCILED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
-  <testcase name="reconcile throws NullPointerException when state is null" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
+  <testcase name="reconcile throws NullPointerException when state is null" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
   <testcase name="COMPLETED state returns ALREADY_RECONCILED without calling ResourceManager" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
-  <testcase name="COMPENSATED state returns ALREADY_RECONCILED without calling ResourceManager" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
+  <testcase name="COMPENSATED state returns ALREADY_RECONCILED without calling ResourceManager" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.0"/>
   <testcase name="VERIFIED_SUCCESS with null or empty resourceIds returns RECONCILED with 0 processed" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
-  <testcase name="[1] CREATED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.026"/>
+  <testcase name="[1] CREATED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.033"/>
   <testcase name="[2] RUNNING" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
-  <testcase name="[3] IN_DOUBT" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
-  <testcase name="[4] RECOVERY_REQUIRED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
+  <testcase name="[3] IN_DOUBT" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
+  <testcase name="[4] RECOVERY_REQUIRED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
   <testcase name="[5] MANUAL_ESCALATION" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
   <testcase name="VERIFIED_FAILURE releases all reservations and returns RECONCILED" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
-  <testcase name="Constructor throws NullPointerException when resourceManager is null" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
-  <testcase name="VERIFIED_FAILURE handles release failure by stopping and returning FAILED with partial count" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.002"/>
+  <testcase name="Constructor throws NullPointerException when resourceManager is null" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
+  <testcase name="VERIFIED_FAILURE handles release failure by stopping and returning FAILED with partial count" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
   <testcase name="VERIFIED_FAILURE with null or empty resourceIds returns RECONCILED with 0 processed" classname="com.taef.core.engine.StandardResourceReconcilerTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

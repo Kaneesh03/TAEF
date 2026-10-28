@@ -9,14 +9,18 @@
 
 ## Current Position
 - **Phase**: Phase 12 (API-First Middleware Integration & Multi-Tenancy Architecture)
-- **Status**: In Progress (Plans 12.1, 12.2, 12.3, and 12.4 complete)
+- **Status**: Complete (Plans 12.1, 12.2, 12.3, 12.4, and 12.5 complete)
 - **Plans**:
   - `12-01-PLAN.md` (Wave 1): ✅ Complete (`12-01-SUMMARY.md`)
   - `12-02-PLAN.md` (Wave 2): ✅ Complete (`12-02-SUMMARY.md`)
   - `12-03-PLAN.md` (Wave 3): ✅ Complete (`12-03-SUMMARY.md`)
   - `12-04-PLAN.md` (Wave 4): ✅ Complete (`12-04-SUMMARY.md`)
-  - `12-05-PLAN.md` (Wave 5): ⬜ Ready for planning/execution
-- **Regression Status**: Zero regressions across 223 automated standard build tests
+  - `12-05-PLAN.md` (Wave 5): ✅ Complete (`12-05-SUMMARY.md`)
+- **Verification**: ✅ Phase 12 Complete (`VERIFICATION.md`)
+- **Regression Status**: Zero regressions across 234 automated standard build tests (93 `taef-core`, 116 `taef-server`, 25 `taef-simulator`)
+
+## Last Session Summary (Phase 12.5 Execution & Phase 12 Completion)
+- Wave 5 (Plan 12.5): Implemented framework-agnostic `TaefMiddlewareClient` SDK with `TaefClientException`, automated Bearer auth injection, and structured error mapping. Implemented reference e-commerce domain components (`CheckoutCoordinatorService`, `CheckoutController`, DTOs) demonstrating business data ownership, ambiguous timeout reporting (`POST /api/v1/transactions/{id}/ambiguous`), and autonomous recovery delegation without premature business assumptions. Authored 9 unit tests in `TaefMiddlewareClientTest` and 2 end-to-end integration tests in `EcommerceRecoveryIntegrationTest`. Added Section 10 to `docs/PHASE_12_LEARNING.md`, authored `.gsd/phases/12/12-05-SUMMARY.md`, and authored `.gsd/phases/12/VERIFICATION.md`. Verified full test suite passing with 234/234 tests (0 failures). Phase 12 is fully verified and complete.
 
 ## Last Session Summary (Phase 12.4 Execution)
 - Wave 4 (Plan 12.4): Implemented `ParticipantRecoveryAction` enum, `ParticipantRecoveryCommand`, `ParticipantRecoveryResult`, and `ParticipantRecoveryDispatcher` with stable deterministic idempotency key generation (`taef-rec-{appId}-{txId}-{participantId}-{action}`) and contract-driven validation against participant `supported_actions`. Integrated Stage 4 participant recovery dispatch into `AutonomousRecoveryPipeline`, notifying remote participants upon reaching `VERIFIED_SUCCESS` (CONFIRM) or `VERIFIED_FAILURE` (CANCEL/COMPENSATE). Decoupled background workers from HTTP `TenantContext` ThreadLocals. Authored 10 new unit tests (223/223 passing across all modules) and documented Section 9 in `docs/PHASE_12_LEARNING.md`.

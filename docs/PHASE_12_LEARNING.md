@@ -398,5 +398,113 @@ TAEF enforces **complete worker decoupling**:
 #### Q10: Why shouldn't background recovery daemons rely on ThreadLocal tenant contexts?
 **Answer:** `ThreadLocal` variables are bound to the specific thread executing an HTTP request. Background recovery workers run on separate scheduled worker thread pools where no HTTP request exists. Relying on `ThreadLocal` in background workers causes `NullPointerException`s or, worse, thread-pool pollution where a thread reuses a previous tenant's credentials. Passing `appId` explicitly from the persisted `TransactionEntity` guarantees safety and thread independence.
 
+---
+
+## 10. Reference Client Integration, Standalone SDK & End-to-End Verification (Plan 12.5)
+
+### 10.1 Independent Middleware Architecture vs. Embedded Library
+
+In distributed systems design, there is a fundamental architectural distinction between an **embedded library** and an **independent middleware service**:
+
+| Characteristic | Embedded Library Pattern | Independent Middleware Service (TAEF Phase 12) |
+| :--- | :--- | :--- |
+| **Deployment** | Packaged into every microservice JAR/binary. | Deployed as an autonomous, central service. |
+| **State & Persistence** | Fragmented across each application's database. | Centralized, durable audit trail & evidence fusion store. |
+| **Language Agnostic** | Limited to services written in the same language (Java). | Any language/stack (Node.js, Go, Python, Java) via REST. |
+| **Upgrade Lifecycle** | Every application must recompile and redeploy. | TAEF upgrades, tuning, and heuristics improve without touching apps. |
+| **Security & Auditing** | Dispersed audit logs; no unified compliance view. | Centralized tenant access control, SHA-256 keys, and audit history. |
+
+#### Business Data Ownership:
+The external application (such as an e-commerce storefront, flight booking portal, or banking core) **retains 100% ownership** of its business entities (e.g., `OrderEntity`, `CustomerEntity`, `InventoryEntity`). TAEF does **not** insert or update rows in external business tables directly. Instead, TAEF coordinates recovery strictly through registered participant adapter contracts.
+
+---
+
+### 10.2 Standalone Client SDK (`TaefMiddlewareClient`)
+
+To enable seamless integration for Java-based client applications without forcing heavy dependencies like Spring Framework, TAEF provides a lightweight, framework-agnostic client SDK: [TaefMiddlewareClient.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/client/TaefMiddlewareClient.java).
+
+```mermaid
+classDiagram
+    class TaefMiddlewareClient {
+        -String baseUrl
+        -String apiKey
+        -HttpClient httpClient
+        -ObjectMapper objectMapper
+        +registerTransaction(UUID, String, Long) CreateTransactionV1Response
+        +reportAmbiguous(UUID, String, Long) ReportAmbiguousV1Response
+        +registerParticipant(String, String, String, String, List, Double, Integer) RegisterParticipantV1Response
+        +getTransaction(UUID) TransactionDetailsV1Response
+        +getAuditHistory(UUID) List~AuditEventV1Response~
+    }
+    class TaefClientException {
+        -int statusCode
+        -String responseBody
+        -String endpoint
+        +getStatusCode() int
+        +getResponseBody() String
+    }
+    TaefMiddlewareClient ..> TaefClientException : throws on non-2xx
+```
+
+#### Key Capabilities:
+1. **Standard `java.net.http.HttpClient`:** Zero third-party HTTP client libraries required; runs on any standard Java 17+ runtime.
+2. **Automated Header Injection:** Every outgoing request automatically includes `Authorization: Bearer <apiKey>` and `Content-Type: application/json`.
+3. **Structured Error Handling:** When TAEF responds with an error (e.g., 400 Bad Request, 401 Unauthorized, 404 Not Found), the SDK wraps the response into a structured [TaefClientException.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/client/TaefClientException.java) capturing the HTTP status code, URL, and error message.
+
+---
+
+### 10.3 Reference Integration: `CheckoutCoordinatorService`
+
+[CheckoutCoordinatorService.java](file:///c:/Users/kanee/Desktop/taef/taef-server/src/main/java/com/taef/server/ecommerce/service/CheckoutCoordinatorService.java) demonstrates how a real-world e-commerce checkout flow integrates with TAEF:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Shopper as Customer Browser
+    actor Store as E-Commerce Storefront
+    participant TAEF as TAEF Middleware
+    participant Payment as Downstream Payment Gateway
+    participant Recovery as TAEF Autonomous Pipeline
+
+    Shopper->>Store: POST /api/checkout (Cart, Amount)
+    Store->>Store: Create OrderEntity (status=PENDING)
+    Store->>TAEF: POST /api/v1/transactions (Register Transaction)
+    TAEF-->>Store: 201 Created (status=RUNNING)
+
+    Store->>Payment: POST /charges (Charge $150.00)
+    Note over Store,Payment: Network Timeout / Drop Occurs!
+    Payment--xStore: java.net.SocketTimeoutException
+
+    Note over Store: Critical Architecture Decision:<br/>DO NOT assume failure or success!
+    Store->>TAEF: POST /api/v1/transactions/{id}/ambiguous (Report Ambiguity)
+    TAEF-->>Store: 200 OK (status=AMBIGUOUS)
+    Store->>Store: Update OrderEntity (status=PENDING_RECOVERY)
+    Store-->>Shopper: 202 Accepted ("Order received, verifying payment...")
+
+    Note over TAEF,Recovery: Autonomous Recovery Pipeline
+    Recovery->>Payment: GET /status (Collect Evidence)
+    Payment-->>Recovery: 200 OK (status=COMMITTED)
+    Recovery->>Recovery: Bayesian Fusion -> Confidence 0.98 -> VERIFY_SUCCESS
+    Recovery->>TAEF: Transition Transaction to COMMITTED
+    TAEF->>Store: Webhook / Store Polls: Order marked COMPLETED!
+```
+
+#### The Golden Rule of Distributed Recovery:
+> When an RPC or HTTP call to a downstream financial or critical participant times out, **never assume failure and never assume success**. Report the transaction as **AMBIGUOUS** to TAEF. TAEF's trust-adaptive Bayesian engine queries multiple independent evidence sources to discover the true ground truth.
+
+---
+
+### 10.4 Viva Interview Questions & Answers (Plan 12.5)
+
+#### Q11: Why shouldn't an e-commerce microservice embed TAEF as an in-process library?
+**Answer:** Embedding the recovery engine directly into every microservice tightly couples the recovery logic, database schemas, and background worker threads to that application. If three microservices embed TAEF, each runs independent recovery workers and manages isolated database tables, losing a centralized, cross-service audit trail. Operating TAEF as an independent middleware service allows heterogeneous services (Java, Node.js, Python) to register transactions, offload ambiguity resolution, and benefit from unified audit and recovery policies.
+
+#### Q12: What should an e-commerce service do when a payment gateway call times out?
+**Answer:** A naive service might immediately refund the user or mark the order failed. However, if the payment gateway actually processed the transaction before the timeout, failing the order results in charging the customer without delivering the product. Instead, the service must report the transaction as `AMBIGUOUS` to TAEF and set the order to `PENDING_RECOVERY`. TAEF safely polls the payment gateway and secondary sources, fuses the evidence, and coordinates either a confirmation or idempotent cancellation.
+
+#### Q13: How does `TaefMiddlewareClient` ensure reliable error handling without tying external clients to Spring?
+**Answer:** `TaefMiddlewareClient` uses standard Java 11/17 `java.net.http.HttpClient` and Jackson `ObjectMapper`. When an HTTP response code is outside the 2xx range ($$\ge 300$$), it reads the error response body and throws a custom `TaefClientException` containing the HTTP status code, request URL, and server error payload. This provides detailed diagnostics while keeping the client lightweight and zero-dependency for non-Spring microservices.
+
+
 
 

@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.taef.server.engine.AutonomousRecoveryPipelineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-27T13:02:56.188Z" hostname="KANEESH_RAINA" time="0.044">
+<testsuite name="com.taef.server.engine.AutonomousRecoveryPipelineTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-10-28T04:27:27.085Z" hostname="KANEESH_RAINA" time="0.043">
   <properties/>
-  <testcase name="Failure Flow: VERIFY_FAILURE decision triggers reconciliation and transitions to COMPENSATED" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.014"/>
-  <testcase name="Participant Dispatch: Pipeline dispatches recovery actions when dispatcher is present" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.002"/>
-  <testcase name="Validation: Non-existent transaction ID returns failure result immediately" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.003"/>
-  <testcase name="Error Isolation: Unexpected exception in collection returns failure result without corruption" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.01"/>
-  <testcase name="Success Flow: VERIFY_SUCCESS decision triggers reconciliation and transitions to COMPLETED" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.001"/>
-  <testcase name="Wait Decision: WAITING status does not invoke reconciliation and remains in IN_DOUBT" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.002"/>
-  <testcase name="Manual Escalation: MANUAL_ESCALATION does not invoke reconciliation" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.002"/>
-  <system-out><![CDATA[13:02:56.203 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction b151236f-cb8d-425e-b11b-828ad64d4f7a from state IN_DOUBT
-13:02:56.203 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction b151236f-cb8d-425e-b11b-828ad64d4f7a yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_FAILURE
-13:02:56.204 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction b151236f-cb8d-425e-b11b-828ad64d4f7a resulted in state COMPENSATED
-13:02:56.207 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction b14189eb-8a51-4b57-8af4-2c2565495c53 from state IN_DOUBT
-13:02:56.207 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction b14189eb-8a51-4b57-8af4-2c2565495c53 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
-13:02:56.207 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction b14189eb-8a51-4b57-8af4-2c2565495c53 resulted in state COMPLETED
-13:02:56.207 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Dispatched recovery actions to 1 participant(s) for transaction b14189eb-8a51-4b57-8af4-2c2565495c53
-13:02:56.214 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction 861d3d4b-becd-40bd-9422-0d419727f2c2 from state IN_DOUBT
-13:02:56.214 [Test worker] ERROR com.taef.server.engine.AutonomousRecoveryPipeline -- Autonomous recovery pipeline encountered error for transaction 861d3d4b-becd-40bd-9422-0d419727f2c2: Simulated network timeout
+  <testcase name="Failure Flow: VERIFY_FAILURE decision triggers reconciliation and transitions to COMPENSATED" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.009"/>
+  <testcase name="Participant Dispatch: Pipeline dispatches recovery actions when dispatcher is present" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.003"/>
+  <testcase name="Validation: Non-existent transaction ID returns failure result immediately" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.002"/>
+  <testcase name="Error Isolation: Unexpected exception in collection returns failure result without corruption" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.014"/>
+  <testcase name="Success Flow: VERIFY_SUCCESS decision triggers reconciliation and transitions to COMPLETED" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.002"/>
+  <testcase name="Wait Decision: WAITING status does not invoke reconciliation and remains in IN_DOUBT" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.001"/>
+  <testcase name="Manual Escalation: MANUAL_ESCALATION does not invoke reconciliation" classname="com.taef.server.engine.AutonomousRecoveryPipelineTest" time="0.001"/>
+  <system-out><![CDATA[04:27:27.094 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction b87e1504-c619-4599-abe8-cf016145f52e from state IN_DOUBT
+04:27:27.094 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction b87e1504-c619-4599-abe8-cf016145f52e yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_FAILURE
+04:27:27.094 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction b87e1504-c619-4599-abe8-cf016145f52e resulted in state COMPENSATED
+04:27:27.097 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction 978ac466-bb76-4dc8-90af-f1f320359439 from state IN_DOUBT
+04:27:27.098 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction 978ac466-bb76-4dc8-90af-f1f320359439 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
+04:27:27.098 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction 978ac466-bb76-4dc8-90af-f1f320359439 resulted in state COMPLETED
+04:27:27.098 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Dispatched recovery actions to 1 participant(s) for transaction 978ac466-bb76-4dc8-90af-f1f320359439
+04:27:27.103 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction 52f9486f-661d-4618-a891-159ad3d23c3a from state IN_DOUBT
+04:27:27.103 [Test worker] ERROR com.taef.server.engine.AutonomousRecoveryPipeline -- Autonomous recovery pipeline encountered error for transaction 52f9486f-661d-4618-a891-159ad3d23c3a: Simulated network timeout
 java.lang.RuntimeException: Simulated network timeout
 	at com.taef.server.engine.AutonomousRecoveryPipelineTest$StubEvidenceCollector.collect(AutonomousRecoveryPipelineTest.java:264)
 	at com.taef.server.engine.AutonomousRecoveryPipeline.processTransaction(AutonomousRecoveryPipeline.java:109)
@@ -103,13 +103,13 @@ java.lang.RuntimeException: Simulated network timeout
 	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
 	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
-13:02:56.225 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction 81bd9c9c-42cb-4c01-ac75-e0103896c2aa from state IN_DOUBT
-13:02:56.226 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction 81bd9c9c-42cb-4c01-ac75-e0103896c2aa yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
-13:02:56.226 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction 81bd9c9c-42cb-4c01-ac75-e0103896c2aa resulted in state COMPLETED
-13:02:56.229 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction 6082bdb0-db6c-4579-9c92-e0c639c9bf90 from state IN_DOUBT
-13:02:56.229 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction 6082bdb0-db6c-4579-9c92-e0c639c9bf90 yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
-13:02:56.231 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction c8377282-a1ca-43a1-b1c2-8db7750e4a52 from state IN_DOUBT
-13:02:56.232 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction c8377282-a1ca-43a1-b1c2-8db7750e4a52 yielded status APPLIED, transition: IN_DOUBT -> MANUAL_ESCALATION
+04:27:27.119 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction c3442d97-5659-4fe0-bc8e-57083072c806 from state IN_DOUBT
+04:27:27.119 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction c3442d97-5659-4fe0-bc8e-57083072c806 yielded status APPLIED, transition: IN_DOUBT -> VERIFIED_SUCCESS
+04:27:27.119 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Resource reconciliation for transaction c3442d97-5659-4fe0-bc8e-57083072c806 resulted in state COMPLETED
+04:27:27.121 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction cb24ca37-bacb-4d65-bca0-24f2edbe8106 from state IN_DOUBT
+04:27:27.121 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction cb24ca37-bacb-4d65-bca0-24f2edbe8106 yielded status WAITING, transition: IN_DOUBT -> IN_DOUBT
+04:27:27.128 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Starting autonomous recovery for transaction e0fb4371-29df-42f1-9543-8d3067403b6f from state IN_DOUBT
+04:27:27.128 [Test worker] INFO com.taef.server.engine.AutonomousRecoveryPipeline -- Recovery execution for transaction e0fb4371-29df-42f1-9543-8d3067403b6f yielded status APPLIED, transition: IN_DOUBT -> MANUAL_ESCALATION
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
