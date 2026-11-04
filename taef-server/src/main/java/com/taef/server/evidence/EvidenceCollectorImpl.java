@@ -12,6 +12,7 @@ import com.taef.server.participant.TenantParticipantRegistry;
 import com.taef.server.persistence.TransactionEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +43,7 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
         this(registry, evidenceRepository, evidenceSourceRepository, transactionRepository, null);
     }
 
+    @Autowired
     public EvidenceCollectorImpl(
             EvidenceSourceRegistry registry,
             EvidenceRepository evidenceRepository,
@@ -58,7 +60,7 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
     @Override
     public void registerSource(EvidenceSource source) {
         registry.register(source);
-        ensureSourcePersisted(source.getSourceId(), source.getReliabilityScore());
+        getOrInitPersistedReliability(source.getSourceId(), source.getReliabilityScore());
     }
 
     @Override
@@ -76,9 +78,22 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
 
         for (EvidenceSource source : sources) {
             try {
+                // The database is the source of truth for evidence reliability at capture
+                double persistedReliability = getOrInitPersistedReliability(
+                        source.getSourceId(),
+                        source.getReliabilityScore()
+                );
+
                 Evidence evidence = source.query(transactionId);
                 if (evidence != null) {
-                    collected.add(evidence);
+                    Evidence normalized = new Evidence(
+                            evidence.getSourceId(),
+                            evidence.getTransactionId(),
+                            evidence.getReportedState(),
+                            evidence.getTimestamp(),
+                            persistedReliability
+                    );
+                    collected.add(normalized);
                 } else {
                     log.warn("Evidence source '{}' returned null evidence for transaction '{}'",
                             source.getSourceId(), transactionId);
@@ -93,7 +108,6 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
 
         // Persist all successfully collected evidence into PostgreSQL
         for (Evidence evidence : collected) {
-            ensureSourcePersisted(evidence.getSourceId(), evidence.getSourceReliabilityAtCapture());
             EvidenceEntity entity = new EvidenceEntity(
                     uuid,
                     evidence.getSourceId(),
@@ -107,15 +121,15 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
         return Collections.unmodifiableList(collected);
     }
 
-    private void ensureSourcePersisted(String sourceId, double reliability) {
-        evidenceSourceRepository.findById(sourceId).ifPresentOrElse(
-                existing -> {
-                    existing.setReliabilityScore(reliability);
-                    existing.setLastUpdated(Instant.now());
-                    evidenceSourceRepository.save(existing);
-                },
-                () -> evidenceSourceRepository.save(new EvidenceSourceEntity(sourceId, reliability, Instant.now()))
-        );
+    private double getOrInitPersistedReliability(String sourceId, double initialReliability) {
+        return evidenceSourceRepository.findById(sourceId)
+                .map(EvidenceSourceEntity::getReliabilityScore)
+                .orElseGet(() -> {
+                    EvidenceSourceEntity saved = evidenceSourceRepository.save(
+                            new EvidenceSourceEntity(sourceId, initialReliability, Instant.now())
+                    );
+                    return saved.getReliabilityScore();
+                });
     }
 
     private UUID parseUuid(String transactionId) {

@@ -24,6 +24,7 @@ public class DynamicParticipantEvidenceSource implements EvidenceSource {
     private static final Logger log = LoggerFactory.getLogger(DynamicParticipantEvidenceSource.class);
 
     private final String participantId;
+    private final String sourceId;
     private final String baseUrl;
     private final String statusQueryPath;
     private final RestClient restClient;
@@ -35,6 +36,9 @@ public class DynamicParticipantEvidenceSource implements EvidenceSource {
 
     public DynamicParticipantEvidenceSource(ParticipantConfigEntity config, RestClient customRestClient) {
         this.participantId = config.getParticipantId();
+        this.sourceId = (config.getAppId() != null && !config.getAppId().isBlank())
+                ? config.getAppId() + ":" + config.getParticipantId()
+                : config.getParticipantId();
         this.baseUrl = config.getBaseUrl() != null ? config.getBaseUrl().replaceAll("/+$", "") : "";
         this.statusQueryPath = config.getStatusQueryPath() != null ? config.getStatusQueryPath() : "";
         this.reliabilityScore = config.getInitialReliability();
@@ -53,6 +57,10 @@ public class DynamicParticipantEvidenceSource implements EvidenceSource {
 
     @Override
     public String getSourceId() {
+        return sourceId;
+    }
+
+    public String getParticipantId() {
         return participantId;
     }
 
@@ -61,13 +69,14 @@ public class DynamicParticipantEvidenceSource implements EvidenceSource {
         return reliabilityScore;
     }
 
+    /**
+     * Retained as a documented no-op for backward compatibility with the {@link EvidenceSource} SPI.
+     * The database (evidence_sources table) is the single source of truth for adaptive reliability,
+     * managed atomically by {@code ReliabilityLearningService}.
+     */
     @Override
     public synchronized void updateReliability(boolean wasCorrect) {
-        if (wasCorrect) {
-            this.reliabilityScore = Math.min(1.0, this.reliabilityScore + 0.02);
-        } else {
-            this.reliabilityScore = Math.max(0.0, this.reliabilityScore - 0.05);
-        }
+        // No-op: DB is the single source of truth for adaptive reliability
     }
 
     @Override
@@ -95,10 +104,10 @@ public class DynamicParticipantEvidenceSource implements EvidenceSource {
                     : "UNKNOWN";
 
             ReportedState reportedState = mapStatusToReportedState(statusStr);
-            return new Evidence(participantId, transactionId, reportedState, Instant.now(), reliabilityScore);
+            return new Evidence(sourceId, transactionId, reportedState, Instant.now(), reliabilityScore);
         } catch (Exception ex) {
-            log.warn("Dynamic participant '{}' query failed at {}: {}", participantId, fullUri, ex.getMessage());
-            throw new EvidenceSourceException("Failed to query participant '" + participantId + "' at " + fullUri + ": " + ex.getMessage(), ex);
+            log.warn("Dynamic participant '{}' query failed at {}: {}", sourceId, fullUri, ex.getMessage());
+            throw new EvidenceSourceException("Failed to query participant '" + sourceId + "' at " + fullUri + ": " + ex.getMessage(), ex);
         }
     }
 

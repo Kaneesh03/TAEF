@@ -108,15 +108,14 @@ class SimulatorEvidenceSourceTest {
     }
 
     @Test
-    @DisplayName("updateReliability adjusts reliability score bounded between 0.0 and 1.0")
+    @DisplayName("updateReliability is a safe no-op; reliability is managed via ReliabilityLearningService")
     void testUpdateReliability() {
         PaymentEvidenceSource source = new PaymentEvidenceSource("http://localhost:8081", RestClient.builder().build(), 0.95);
 
         source.updateReliability(true);
-        assertThat(source.getReliabilityScore()).isGreaterThan(0.95);
+        assertThat(source.getReliabilityScore()).isEqualTo(0.95);
 
         source.updateReliability(false);
-        source.updateReliability(false);
-        assertThat(source.getReliabilityScore()).isLessThan(0.95);
+        assertThat(source.getReliabilityScore()).isEqualTo(0.95);
     }
 }

@@ -42,6 +42,9 @@ public class TransactionEntity {
     @Column(name = "app_id", length = 50)
     private String appId = "default_app";
 
+    @Column(name = "reliability_learned", nullable = false)
+    private boolean reliabilityLearned = false;
+
     public TransactionEntity() {
     }
 
@@ -126,6 +129,14 @@ public class TransactionEntity {
 
     public void setNextRetryAt(Instant nextRetryAt) {
         this.nextRetryAt = nextRetryAt;
+    }
+
+    public boolean isReliabilityLearned() {
+        return reliabilityLearned;
+    }
+
+    public void setReliabilityLearned(boolean reliabilityLearned) {
+        this.reliabilityLearned = reliabilityLearned;
     }
 
     @Override

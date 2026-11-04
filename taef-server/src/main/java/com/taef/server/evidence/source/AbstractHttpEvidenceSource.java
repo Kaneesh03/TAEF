@@ -48,13 +48,14 @@ public abstract class AbstractHttpEvidenceSource implements EvidenceSource {
         return reliabilityScore;
     }
 
+    /**
+     * Retained as a documented no-op for backward compatibility with the {@link EvidenceSource} SPI.
+     * The database (evidence_sources table) is the single source of truth for adaptive reliability,
+     * managed atomically by {@code ReliabilityLearningService}.
+     */
     @Override
     public synchronized void updateReliability(boolean wasCorrect) {
-        if (wasCorrect) {
-            this.reliabilityScore = Math.min(1.0, this.reliabilityScore + 0.02);
-        } else {
-            this.reliabilityScore = Math.max(0.0, this.reliabilityScore - 0.05);
-        }
+        // No-op: DB is the single source of truth for adaptive reliability
     }
 
     @Override

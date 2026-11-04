@@ -23,8 +23,8 @@ import static org.mockito.Mockito.when;
 class DynamicParticipantEvidenceSourceTest {
 
     @Test
-    @DisplayName("Reliability scores update and clamp correctly")
-    void updateReliability_adjustsAndClamps() {
+    @DisplayName("Tenant-isolated sourceId and no-op updateReliability")
+    void sourceId_scopedToTenant_andUpdateReliabilityIsNoOp() {
         ParticipantConfigEntity config = new ParticipantConfigEntity(
                 "tenant_1",
                 "payment_gateway",
@@ -37,28 +37,29 @@ class DynamicParticipantEvidenceSourceTest {
         );
 
         DynamicParticipantEvidenceSource source = new DynamicParticipantEvidenceSource(config);
-        assertEquals("payment_gateway", source.getSourceId());
+        assertEquals("tenant_1:payment_gateway", source.getSourceId());
+        assertEquals("payment_gateway", source.getParticipantId());
         assertEquals(0.90, source.getReliabilityScore(), 0.001);
 
-        // Success increases by 0.02
+        // updateReliability is a documented no-op; persisted reliability is managed by ReliabilityLearningService
         source.updateReliability(true);
-        assertEquals(0.92, source.getReliabilityScore(), 0.001);
-
-        // Multiple increases clamp to 1.0
-        for (int i = 0; i < 10; i++) {
-            source.updateReliability(true);
-        }
-        assertEquals(1.0, source.getReliabilityScore(), 0.001);
-
-        // Failure decreases by 0.05
+        assertEquals(0.90, source.getReliabilityScore(), 0.001);
         source.updateReliability(false);
-        assertEquals(0.95, source.getReliabilityScore(), 0.001);
+        assertEquals(0.90, source.getReliabilityScore(), 0.001);
 
-        // Multiple decreases clamp to 0.0
-        for (int i = 0; i < 25; i++) {
-            source.updateReliability(false);
-        }
-        assertEquals(0.0, source.getReliabilityScore(), 0.001);
+        // Unscoped config falls back to participantId
+        ParticipantConfigEntity unscopedConfig = new ParticipantConfigEntity(
+                "",
+                "standalone_service",
+                "https://api.standalone.com",
+                "/status",
+                null,
+                "CONFIRM",
+                0.80,
+                3000
+        );
+        DynamicParticipantEvidenceSource unscopedSource = new DynamicParticipantEvidenceSource(unscopedConfig);
+        assertEquals("standalone_service", unscopedSource.getSourceId());
     }
 
     @Test
@@ -89,7 +90,7 @@ class DynamicParticipantEvidenceSourceTest {
         Evidence evidence = source.query("tx-12345");
 
         assertNotNull(evidence);
-        assertEquals("inventory_service", evidence.getSourceId());
+        assertEquals("tenant_1:inventory_service", evidence.getSourceId());
         assertEquals("tx-12345", evidence.getTransactionId());
         assertEquals(ReportedState.SUCCESS, evidence.getReportedState());
         assertEquals(0.85, evidence.getSourceReliabilityAtCapture(), 0.001);
