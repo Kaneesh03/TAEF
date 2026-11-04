@@ -231,4 +231,33 @@ class DemonstrationScenarioIT {
         assertThat(auditResp.getBody()).isNotNull();
         assertThat(auditResp.getBody().transaction().transactionId()).isEqualTo(txId);
     }
+
+    @Test
+    @DisplayName("Scenario 4: Trust learning scenario executes 3 rounds with decaying flaky source and reinforcing honest sources")
+    void testTrustLearningScenario_endToEnd() {
+        ResponseEntity<DemonstrationService.ScenarioExecutionResult> response =
+                restTemplate.postForEntity(baseUrl() + "/demo/scenarios/trust-learning", null, DemonstrationService.ScenarioExecutionResult.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        DemonstrationService.ScenarioExecutionResult body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.success()).isTrue();
+        assertThat(body.scenarioName()).isEqualTo("trust-learning");
+        assertThat(body.finalStatus()).isEqualTo(TransactionState.COMPENSATED.name());
+        assertThat(body.rounds()).hasSize(3);
+
+        DemonstrationService.TrustLearningRoundResult r1 = body.rounds().get(0);
+        DemonstrationService.TrustLearningRoundResult r2 = body.rounds().get(1);
+        DemonstrationService.TrustLearningRoundResult r3 = body.rounds().get(2);
+
+        assertThat(r1.reliabilityA()).isCloseTo(0.72, org.assertj.core.api.Assertions.within(1e-4));
+        assertThat(r2.reliabilityA()).isCloseTo(0.648, org.assertj.core.api.Assertions.within(1e-4));
+        assertThat(r3.reliabilityA()).isCloseTo(0.5832, org.assertj.core.api.Assertions.within(1e-4));
+
+        assertThat(r1.reliabilityH1()).isCloseTo(0.955, org.assertj.core.api.Assertions.within(1e-4));
+        assertThat(r2.reliabilityH1()).isCloseTo(0.9595, org.assertj.core.api.Assertions.within(1e-4));
+        assertThat(r3.reliabilityH1()).isCloseTo(0.96355, org.assertj.core.api.Assertions.within(1e-4));
+
+        assertThat(r1.fusedConfidence()).isGreaterThanOrEqualTo(0.85);
+    }
 }

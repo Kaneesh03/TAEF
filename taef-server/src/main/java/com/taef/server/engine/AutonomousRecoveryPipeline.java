@@ -171,6 +171,7 @@ public class AutonomousRecoveryPipeline {
             }
 
             boolean success = (finalState == TransactionState.COMPLETED || finalState == TransactionState.COMPENSATED);
+            double fusedConfidence = execResult.getDecision() != null ? execResult.getDecision().getConfidence() : 0.0;
 
             return new RecoveryPipelineResult(
                     transactionId,
@@ -180,7 +181,8 @@ public class AutonomousRecoveryPipeline {
                     execStatus,
                     reconciliationStatus,
                     success,
-                    message
+                    message,
+                    fusedConfidence
             );
 
         } catch (Exception e) {
@@ -199,7 +201,8 @@ public class AutonomousRecoveryPipeline {
                     null,
                     null,
                     false,
-                    "Pipeline error: " + e.getMessage()
+                    "Pipeline error: " + e.getMessage(),
+                    0.0
             );
         }
     }
@@ -215,6 +218,19 @@ public class AutonomousRecoveryPipeline {
             RecoveryExecutionStatus executionStatus,
             ReconciliationStatus reconciliationStatus,
             boolean success,
-            String message
-    ) {}
+            String message,
+            double fusedConfidence
+    ) {
+        public RecoveryPipelineResult(
+                String transactionId,
+                TransactionState stateBefore,
+                TransactionState stateAfter,
+                RecoveryDecisionType decisionType,
+                RecoveryExecutionStatus executionStatus,
+                ReconciliationStatus reconciliationStatus,
+                boolean success,
+                String message) {
+            this(transactionId, stateBefore, stateAfter, decisionType, executionStatus, reconciliationStatus, success, message, 0.0);
+        }
+    }
 }
