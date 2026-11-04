@@ -1,162 +1,160 @@
-# TAEF — Transaction Assurance Engine Framework
+# TAEF — Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery
 
-A multi-module Java 21 / Gradle (Kotlin DSL) project implementing a distributed
-transaction assurance framework with evidence fusion and state-machine-driven recovery.
+A multi-module Java 25 / Gradle (Groovy DSL) distributed transaction assurance and recovery framework with mathematical evidence fusion (Dempster-Shafer theory), dynamic participant adapter contracts, SSRF protections, and an independent monitoring dashboard.
 
 ---
 
-## Module Overview
+## Architecture & Module Overview
 
-| Module | Purpose |
-|---|---|
-| **taef-core** | Pure Java library. Contains the domain model (`TransactionState`, `Evidence`, `FusionResult`, …), SPI interfaces (`EvidenceSource`), and engine interfaces (`TransactionCoordinator`, `EvidenceCollector`, `FusionEngine`, `ResourceManager`). Also contains `StateTransitionValidator` — the single source of truth for legal state transitions. No Spring, no web framework. |
-| **taef-server** | Spring Boot 3 application (port 8080). Depends on `taef-core`. Owns the PostgreSQL schema (managed via Flyway), REST endpoints, and will host all business logic in later phases. Phase 0 exposes only `GET /health`. |
-| **taef-simulator** | Spring Boot 3 application. Exposes three in-memory fake services on **three separate ports** for integration testing: Payment (8081), Order (8082), Inventory (8083). Each service supports `GET /{service}/{id}/status` and `PUT /{service}/{id}/status?value=SUCCESS\|FAILED\|TIMEOUT`. |
+```
+                          ┌────────────────────────┐
+                          │   Nexa E-Commerce      │ (External Storefront)
+                          │      (Port 3000)       │
+                          └───────────┬────────────┘
+                                      │ REST API (Bearer auth)
+                                      ▼
+┌────────────────────────┐       ┌────────────────────────┐       ┌────────────────────────┐
+│     taef-dashboard     │◄─────►│      taef-server       │◄─────►│     taef-simulator     │
+│   (Vite / Port 8082)   │ REST  │ (Spring Boot / Port 8080) REST │  (Mock Participants)   │
+└────────────────────────┘       └───────────┬────────────┘       │  • Payment: Port 8081  │
+                                             │                    │  • Inventory: Port 8083│
+                                             ▼                    │  • Order: Port 8084    │
+                                 ┌────────────────────────┐       └────────────────────────┘
+                                 │   Supabase Postgres    │ (No Docker required)
+                                 │      (Port 5432)       │
+                                 └────────────────────────┘
+```
+
+| Module | Technology | Port | Purpose |
+|---|---|---|---|
+| **taef-core** | Pure Java 25 (Java 21 target) | N/A | Pure domain models, Dempster-Shafer mathematical evidence fusion engine (`TrustAdaptiveFusionEngine`), adaptive reliability update logic (`ReliabilityUpdater`), state transition validation (`StateTransitionValidator`), and SPI interfaces. Zero web or Spring dependencies. |
+| **taef-server** | Spring Boot 3.3.2 | `8080` | Core transaction assurance engine, REST APIs (`/api/v1/**`), PostgreSQL JPA persistence, dynamic participant adapter dispatcher with SSRF guard, autonomous recovery worker, and metrics registry. |
+| **taef-simulator** | Spring Boot 3.3.2 | `8081`, `8083`, `8084` | Simulated participant microservices for end-to-end recovery testing: Payment service on `8081`, Inventory service on `8083`, Order service on `8084`. |
+| **taef-dashboard** | React 19 + TypeScript + Vite | `8082` | Standalone multi-tenant monitoring dashboard. Provides real-time transaction overview, searchable transaction table, evidence fusion inspection drawer, participant health status, and chronological audit timelines. |
 
 ---
 
 ## Prerequisites
 
-- **Java 21+** (tested with JDK 25.0.1 — any JDK 21 or later works)
-- **Gradle** — provided via the included wrapper (`gradlew.bat` / `gradlew`). **No local Gradle install needed.**
-- **Supabase Account / Project** (`xdpwxbywobypaazjsxtf`)
-
-> **Windows note:** If `JAVA_HOME` points to an invalid path, set it before running the wrapper:
-> ```powershell
-> $env:JAVA_HOME = "C:\Program Files\Java\jdk-25"   # adjust to your actual JDK path
-> .\gradlew.bat <task>
-> ```
-> The `gradle.properties` file already configures the JVM to use the Windows native certificate store
-> so Maven Central downloads work without SSL errors.
+- **Java 25+** (tested with Oracle JDK 25; source/target compatibility set to Java 21)
+- **Node.js 20+** (for `taef-dashboard`)
+- **Gradle 9.7.1** (provided via the included wrapper `gradlew` / `gradlew.bat`)
+- **PostgreSQL Database** (hosted on Supabase or local instance; no Docker daemon required)
 
 ---
 
-## 1 — Database Configuration (Supabase)
+## Environment Variables
 
-TAEF connects directly to managed PostgreSQL hosted on Supabase (project ref: `xdpwxbywobypaazjsxtf`).
-Set your database password via environment variable:
+Configure the following environment variables prior to running `taef-server`:
 
-```powershell
-$env:SPRING_DATASOURCE_PASSWORD = "<your-supabase-db-password>"
-```
-
-Or pass it as a JVM property when running Gradle:
-```powershell
-.\gradlew.bat :taef-server:bootRun -Dspring.datasource.password="<your-supabase-db-password>"
-```
-
----
-
-## 2 — Run Migrations
-
-### Option A: Supabase CLI
-```bash
-npx supabase db push
-```
-
-### Option B: Automatic via Spring Boot Flyway
-Migrations run automatically when `taef-server` boots. To run Flyway manually:
-```powershell
-.\gradlew.bat :taef-server:flywayMigrate -Dflyway.password="<your-supabase-db-password>"
-```
-
-> **Note:** On Windows, replace `./gradlew` with `gradlew.bat`.
-
-Migration file: `taef-server/src/main/resources/db/migration/V1__init.sql`
+| Variable | Required | Description |
+|---|---|---|
+| `SPRING_DATASOURCE_URL` | Yes | PostgreSQL JDBC connection URL (e.g. `jdbc:postgresql://<host>:5432/<db>?sslmode=require&tcpKeepAlive=true`). |
+| `SPRING_DATASOURCE_USERNAME` | Yes | PostgreSQL username (e.g. `postgres.<project-ref>`). |
+| `SPRING_DATASOURCE_PASSWORD` | Yes | PostgreSQL user password. |
+| `TAEF_ADMIN_MASTER_KEY` | Conditional | Master admin credential for tenant provisioning and administrative endpoints. In active Spring `dev` profile, a random 32-byte key is auto-generated at startup if left blank; in production, startup throws `IllegalStateException` if unset. |
+| `TAEF_DEMO_ENABLED` | No | Feature flag to enable demonstration endpoints (`/demo/scenarios/*`). Default: `false`. |
+| `TAEF_RECOVERY_WORKER_ENABLED`| No | Enables background autonomous recovery sweeps. Default: `false`. |
+| `TAEF_SSRF_ALLOW_LOOPBACK` | No | Allows loopback URLs (`localhost`, `127.0.0.1`) for participant endpoints in local development. Default: `false`. |
 
 ---
 
-## 3 — Run the Tests
+## Database Migrations (Source-of-Truth Rule)
 
-```bash
-# Run all tests across all modules
+Flyway auto-migration at boot is **disabled** (`spring.flyway.enabled: false`) to safeguard managed database infrastructure. All database migrations are applied manually by the administrator.
+
+### Canonical Migration Rule:
+1. **Write the Flyway migration first**: Always author the SQL migration file in `taef-server/src/main/resources/db/migration/V<N>__<description>.sql`.
+2. **Mirror to Supabase**: Copy the exact idempotent SQL into `supabase/migrations/<timestamp>_<description>.sql`.
+3. **Idempotence**: All migrations must be idempotent using `IF NOT EXISTS` or PostgreSQL `DO $$ BEGIN ... END $$;` blocks.
+4. **Never run automated destructive commands**: Never execute automated `supabase db push` or unverified migration commands against live production databases.
+
+See [docs/MIGRATIONS.md](docs/MIGRATIONS.md) for verification queries and detailed guidelines.
+
+---
+
+## Running Automated Tests
+
+Run the standard test suite across all modules using the Gradle wrapper:
+
+```powershell
+# Windows PowerShell
+.\gradlew.bat test
+
+# Linux / macOS
 ./gradlew test
+```
 
-# Run only taef-core tests (includes StateTransitionValidator tests)
-./gradlew :taef-core:test
+### Integration Tests (`*IT*`) Note:
+Integration test classes matching `**/*IT*` utilize Testcontainers and require a running local Docker daemon. Because Docker is not assumed in CI/cloud environments, integration tests are **excluded by default** from the standard `test` task. They can be explicitly invoked when Docker is running via:
 
-# View the HTML report (Linux/macOS)
-open taef-core/build/reports/tests/test/index.html
+```powershell
+.\gradlew.bat integrationTest
 ```
 
 ---
 
-## 4 — Start the Applications
+## Starting the System
 
-### taef-server (port 8080)
+### 1. Start Participant Simulator
+Starts the simulated Payment (`8081`), Inventory (`8083`), and Order (`8084`) services:
 
-Requires the database to be running and migrated first.
-
-```bash
-./gradlew :taef-server:bootRun
+```powershell
+.\gradlew.bat :taef-simulator:bootRun
 ```
 
-Health check:
+### 2. Start TAEF Server
+Starts the core recovery middleware on port `8080`:
 
+```powershell
+.\gradlew.bat :taef-server:bootRun --args="--spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/taef_db --spring.datasource.username=postgres --spring.datasource.password=postgres --taef.ssrf.allow-loopback=true --server.port=8080"
+```
+
+Verify middleware health:
 ```bash
 curl http://localhost:8080/health
-# {"status":"ok"}
 ```
 
-### taef-simulator (ports 8081 / 8082 / 8083)
+### 3. Start TAEF Monitoring Dashboard
+Starts the standalone React monitor on port `8082`:
 
-```bash
-./gradlew :taef-simulator:bootRun
+```powershell
+cd taef-dashboard
+npm install
+npm run dev
 ```
 
-Example interactions:
-
-```bash
-# Payment service (port 8081)
-curl http://localhost:8081/payment/txn-001/status
-curl -X PUT "http://localhost:8081/payment/txn-001/status?value=SUCCESS"
-
-# Order service (port 8082)
-curl http://localhost:8082/order/order-001/status
-curl -X PUT "http://localhost:8082/order/order-001/status?value=FAILED"
-
-# Inventory service (port 8083)
-curl http://localhost:8083/inventory/item-001/status
-curl -X PUT "http://localhost:8083/inventory/item-001/status?value=TIMEOUT"
-```
+Open your browser to `http://localhost:8082`. Authenticate using either:
+- **Operator Mode**: Master admin credential (`TAEF_ADMIN_MASTER_KEY`).
+- **Tenant Viewer Mode**: Application API key (e.g. `taef_live_...`).
 
 ---
 
-## Project Structure
+## Demonstration Suite & Walkthrough
 
+When `taef.demo.enabled` is `true`, automated scenarios can be executed via REST:
+
+### 1. Execute a Scenario
+```bash
+# Available scenarios: transient-success, permanent-failure, conflicting-escalation, trust-learning
+curl -X POST http://localhost:8080/demo/scenarios/transient-success
 ```
-taef/
-├── build.gradle.kts          # Root build — shared Java 21 toolchain and test config
-├── settings.gradle.kts       # Module declarations
-├── supabase/                 # Supabase configuration & migrations
-├── gradlew / gradlew.bat     # Gradle wrapper
-├── taef-core/
-│   ├── build.gradle.kts
-│   └── src/
-│       ├── main/java/com/taef/core/
-│       │   ├── model/        # TransactionState, ReportedState, RecoveryAction, Evidence, FusionResult
-│       │   ├── spi/          # EvidenceSource
-│       │   └── engine/       # Coordinator, Collector, FusionEngine, ResourceManager, StateTransitionValidator
-│       └── test/java/com/taef/core/engine/
-│           └── StateTransitionValidatorTest.java
-├── taef-server/
-│   ├── build.gradle.kts
-│   └── src/main/
-│       ├── java/com/taef/server/
-│       │   ├── TaefServerApplication.java
-│       │   └── controller/HealthController.java
-│       └── resources/
-│           ├── application.yml
-│           └── db/migration/V1__init.sql
-└── taef-simulator/
-    ├── build.gradle.kts
-    └── src/main/
-        ├── java/com/taef/simulator/
-        │   ├── TaefSimulatorApplication.java
-        │   ├── config/MultiPortConfig.java   # Adds Tomcat connectors on 8082 and 8083
-        │   └── controller/
-        │       ├── PaymentServiceSim.java
-        │       ├── OrderServiceSim.java
-        │       └── InventoryServiceSim.java
-        └── resources/application.yml
+
+### 2. Inspect Chronological Audit Timeline
+Retrieve complete lifecycle timeline, Dempster-Shafer fusion evaluation, and participant recovery actions:
+```bash
+curl http://localhost:8080/transactions/<transaction-id>/audit
+```
+
+### 3. Observability & Diagnostics
+Inspect runtime metrics, lease status, and recovery worker health:
+```bash
+# Recovery metrics registry (in-doubt counts, success/failure rates, fusion latencies)
+curl http://localhost:8080/diagnostics/metrics
+
+# Recovery worker daemon status
+curl http://localhost:8080/diagnostics/worker
+
+# Active resource leases
+curl http://localhost:8080/diagnostics/leases
 ```
