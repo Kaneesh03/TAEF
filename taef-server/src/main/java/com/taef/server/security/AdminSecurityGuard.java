@@ -2,12 +2,15 @@ package com.taef.server.security;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.util.Objects;
+import java.security.SecureRandom;
+import java.util.Base64;
 
 /**
  * Security guard enforcing master administrative credentials on {@code /api/v1/admin/**}.
@@ -23,19 +26,46 @@ public class AdminSecurityGuard {
 
     private final String masterKey;
 
+    @Autowired
     public AdminSecurityGuard(
-            @Value("${taef.admin.master-key:}") String configuredMasterKey) {
-        String envKey = System.getenv("TAEF_ADMIN_MASTER_KEY");
+            @Value("${taef.admin.master-key:}") String configuredMasterKey,
+            @Autowired(required = false) Environment environment) {
+        this(configuredMasterKey, System.getenv("TAEF_ADMIN_MASTER_KEY"), isDevActive(environment));
+    }
+
+    /**
+     * Test seam constructor allowing verification of resolution precedence, env vars, and dev profile behavior
+     * without mutating system-wide environment variables.
+     */
+    public AdminSecurityGuard(String configuredMasterKey, String envKey, boolean devProfileActive) {
         if (configuredMasterKey != null && !configuredMasterKey.isBlank()) {
             this.masterKey = configuredMasterKey.trim();
         } else if (envKey != null && !envKey.isBlank()) {
             this.masterKey = envKey.trim();
+        } else if (devProfileActive) {
+            byte[] randomBytes = new byte[32];
+            new SecureRandom().nextBytes(randomBytes);
+            this.masterKey = Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+            log.warn("No TAEF_ADMIN_MASTER_KEY configured. A random 32-byte dev master key was generated for the active 'dev' profile.");
         } else {
-            // Development fallback with prominent warning
-            this.masterKey = "taef_master_admin_dev_secret_key_change_me_in_prod";
-            log.warn("No TAEF_ADMIN_MASTER_KEY configured! Using development fallback key. " +
-                    "Set 'taef.admin.master-key' or 'TAEF_ADMIN_MASTER_KEY' environment variable for production.");
+            throw new IllegalStateException("TAEF_ADMIN_MASTER_KEY must be set");
         }
+    }
+
+    public AdminSecurityGuard(String configuredMasterKey) {
+        this(configuredMasterKey, null, false);
+    }
+
+    private static boolean isDevActive(Environment environment) {
+        if (environment == null) {
+            return false;
+        }
+        for (String profile : environment.getActiveProfiles()) {
+            if ("dev".equalsIgnoreCase(profile)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public boolean isAuthorized(String authorizationHeader) {

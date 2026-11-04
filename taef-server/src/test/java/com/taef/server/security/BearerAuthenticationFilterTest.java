@@ -165,4 +165,19 @@ class BearerAuthenticationFilterTest {
         when(request.getRequestURI()).thenReturn("/api/v1/transactions");
         assertThat(filter.shouldNotFilter(request)).isFalse();
     }
+
+    @Test
+    @DisplayName("Master admin credential with AdminSecurityGuard attaches operator session and permits request")
+    void validMasterKey_attachesOperatorSession_andPermitsRequest() throws ServletException, IOException {
+        AdminSecurityGuard adminSecurityGuard = new AdminSecurityGuard("master_admin_secret_999");
+        BearerAuthenticationFilter filterWithAdmin = new BearerAuthenticationFilter(apiKeyRepository, null, adminSecurityGuard);
+
+        when(request.getHeader("Authorization")).thenReturn("Bearer master_admin_secret_999");
+
+        filterWithAdmin.doFilterInternal(request, response, filterChain);
+
+        verify(request).setAttribute(Mockito.eq("TAEF_DASHBOARD_SESSION"), any());
+        verify(filterChain).doFilter(request, response);
+        verify(response, never()).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+    }
 }
