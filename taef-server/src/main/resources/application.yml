@@ -22,6 +22,8 @@ server:
   port: 8080
 
 taef:
+  admin:
+    master-key: ${TAEF_ADMIN_MASTER_KEY:taef-admin-secret-2026}
   resource:
     default-lease-ttl: 60s
   recovery:
