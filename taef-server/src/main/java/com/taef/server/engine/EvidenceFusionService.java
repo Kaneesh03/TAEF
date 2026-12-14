@@ -1,6 +1,7 @@
 package com.taef.server.engine;
 
 import com.taef.core.engine.FusionEngine;
+import com.taef.core.engine.CheckoutAuthorityPolicy;
 import com.taef.core.model.Evidence;
 import com.taef.core.model.FusionResult;
 import com.taef.server.persistence.EvidenceEntity;
@@ -33,13 +34,14 @@ public class EvidenceFusionService {
     public FusionExecutionResult fuseTransactionEvidence(String transactionId) {
         UUID uuid = parseUuid(transactionId);
 
-        if (!transactionRepository.existsById(uuid)) {
-            throw new NoSuchElementException("transaction not found");
-        }
+        var tx = transactionRepository.findById(uuid)
+                .orElseThrow(() -> new NoSuchElementException("transaction not found"));
 
         List<EvidenceEntity> entities = evidenceRepository.findByTransactionIdOrderByCapturedAtAsc(uuid);
 
         List<Evidence> evidenceList = entities.stream()
+                .filter(e -> !tx.requiresCheckoutAuthority() || (tx.getEvidenceBatch() != null
+                        && tx.getEvidenceBatch().equals(e.getEvidenceBatch())))
                 .map(e -> new Evidence(
                         e.getSourceId(),
                         e.getTransactionId().toString(),
@@ -50,13 +52,23 @@ public class EvidenceFusionService {
                 .toList();
 
         FusionResult fusionResult = fusionEngine.fuse(evidenceList);
-        return new FusionExecutionResult(transactionId, fusionResult, evidenceList.size());
+        CheckoutAuthorityPolicy policy = tx.requiresCheckoutAuthority()
+                ? new CheckoutAuthorityPolicy(observation(evidenceList, tx.getPaymentSource()),
+                        observation(evidenceList, tx.getInventorySource()),
+                        observation(evidenceList, tx.getOrderSource()))
+                : null;
+        return new FusionExecutionResult(transactionId, fusionResult, evidenceList.size(), policy);
+    }
+
+    private FusionResult observation(List<Evidence> evidence, String source) {
+        return fusionEngine.fuse(evidence.stream().filter(e -> e.getSourceId().equals(source)).toList());
     }
 
     public record FusionExecutionResult(
             String transactionId,
             FusionResult fusionResult,
-            int evidenceCount
+            int evidenceCount,
+            CheckoutAuthorityPolicy checkout
     ) {}
 
     private UUID parseUuid(String transactionId) {

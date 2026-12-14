@@ -39,6 +39,12 @@ public class EvidenceEntity {
     @Column(name = "captured_at", nullable = false)
     private Instant capturedAt;
 
+    @Column(name = "evidence_batch")
+    private UUID evidenceBatch;
+
+    public UUID getEvidenceBatch() { return evidenceBatch; }
+    public void setEvidenceBatch(UUID batch) { evidenceBatch = batch; }
+
     public EvidenceEntity() {
     }
 

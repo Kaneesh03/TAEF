@@ -5,6 +5,9 @@ import com.taef.core.engine.TransactionCoordinator;
 import com.taef.core.model.RecoveryDecision;
 import com.taef.core.model.RecoveryExecutionResult;
 import com.taef.server.persistence.TransactionRepository;
+import com.taef.server.recovery.RecoveryDeliveryService;
+import com.taef.core.model.RecoveryExecutionStatus;
+import com.taef.core.model.TransactionState;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,12 +28,14 @@ public class RecoveryExecutionService {
     private final RecoveryDecisionService recoveryDecisionService;
     private final TransactionCoordinator transactionCoordinator;
     private final RecoveryOrchestrator recoveryOrchestrator;
+    private final RecoveryDeliveryService delivery;
 
     public RecoveryExecutionService(
             TransactionRepository transactionRepository,
             RecoveryDecisionService recoveryDecisionService,
             TransactionCoordinator transactionCoordinator,
-            RecoveryOrchestrator recoveryOrchestrator) {
+            RecoveryOrchestrator recoveryOrchestrator, RecoveryDeliveryService delivery) {
+        this.delivery = delivery;
         this.transactionRepository = transactionRepository;
         this.recoveryDecisionService = recoveryDecisionService;
         this.transactionCoordinator = transactionCoordinator;
@@ -41,9 +46,8 @@ public class RecoveryExecutionService {
     public RecoveryExecutionResult executeRecovery(String transactionId) {
         UUID uuid = parseUuid(transactionId);
 
-        if (!transactionRepository.existsById(uuid)) {
-            throw new NoSuchElementException("transaction not found");
-        }
+        var tx = transactionRepository.lockForRecovery(uuid)
+                .orElseThrow(() -> new NoSuchElementException("transaction not found"));
 
         // Stale Decision Protection: always recompute decision from current evidence
         RecoveryDecisionService.RecoveryExecutionResult decisionResult =
@@ -51,7 +55,13 @@ public class RecoveryExecutionService {
         RecoveryDecision decision = decisionResult.decision();
 
         // Delegate to core framework-independent orchestrator
-        return recoveryOrchestrator.execute(transactionId, decision, transactionCoordinator);
+        var result = recoveryOrchestrator.execute(transactionId, decision, transactionCoordinator);
+        if (tx.requiresCheckoutAuthority() && result.getStatus() == RecoveryExecutionStatus.APPLIED
+                && (result.getStateAfter() == TransactionState.VERIFIED_SUCCESS
+                    || result.getStateAfter() == TransactionState.VERIFIED_FAILURE)) {
+            delivery.prepare(tx, decision);
+        }
+        return result;
     }
 
     private UUID parseUuid(String transactionId) {

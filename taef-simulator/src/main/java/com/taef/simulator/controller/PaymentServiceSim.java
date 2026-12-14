@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -126,5 +127,40 @@ public class PaymentServiceSim {
                 "SUCCESS",
                 "Payment processed successfully"
         ));
+    }
+
+    /**
+     * Handles recovery actions (CONFIRM, CANCEL, COMPENSATE) dispatched by TAEF.
+     */
+    @PostMapping("/{id}/action")
+    public ResponseEntity<?> handleRecoveryAction(
+            @PathVariable String id,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestBody(required = false) Map<String, Object> body) {
+        String action = body != null && body.get("action") != null
+                ? body.get("action").toString().toUpperCase()
+                : "CONFIRM";
+
+        PaymentRecord existing = paymentStore.get(id);
+
+        if ("CANCEL".equals(action) || "COMPENSATE".equals(action)) {
+            paymentStore.put(id, new PaymentRecord("CANCELLED", existing != null ? existing.paymentId() : null));
+            return ResponseEntity.ok(Map.of(
+                    "id", id,
+                    "status", "CANCELLED",
+                    "action", action,
+                    "idempotencyKey", idempotencyKey != null ? idempotencyKey : ""
+            ));
+        } else if ("CONFIRM".equals(action)) {
+            paymentStore.put(id, new PaymentRecord("SUCCESS", existing != null ? existing.paymentId() : null));
+            return ResponseEntity.ok(Map.of(
+                    "id", id,
+                    "status", "SUCCESS",
+                    "action", action,
+                    "idempotencyKey", idempotencyKey != null ? idempotencyKey : ""
+            ));
+        }
+
+        return ResponseEntity.badRequest().body(Map.of("error", "Unsupported action: " + action));
     }
 }

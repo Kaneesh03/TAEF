@@ -139,7 +139,7 @@ class RecoveryDecisionEndpointIT {
         assertThat(response.getBody().transactionId()).isEqualTo(txId);
         assertThat(response.getBody().decision()).isEqualTo(RecoveryDecisionType.VERIFY_SUCCESS);
         assertThat(response.getBody().state()).isEqualTo(ReportedState.SUCCESS);
-        assertThat(response.getBody().confidence()).isEqualTo(1.0);
+        assertThat(response.getBody().confidence()).isGreaterThanOrEqualTo(0.85).isLessThan(1.0);
         assertThat(response.getBody().threshold()).isEqualTo(0.85);
         assertThat(response.getBody().requiresMoreEvidence()).isFalse();
         assertThat(response.getBody().evidenceCount()).isEqualTo(2);
@@ -169,7 +169,7 @@ class RecoveryDecisionEndpointIT {
         assertThat(response.getBody().transactionId()).isEqualTo(txId);
         assertThat(response.getBody().decision()).isEqualTo(RecoveryDecisionType.VERIFY_FAILURE);
         assertThat(response.getBody().state()).isEqualTo(ReportedState.FAILED);
-        assertThat(response.getBody().confidence()).isEqualTo(1.0);
+        assertThat(response.getBody().confidence()).isGreaterThanOrEqualTo(0.85).isLessThan(1.0);
         assertThat(response.getBody().threshold()).isEqualTo(0.85);
         assertThat(response.getBody().requiresMoreEvidence()).isFalse();
         assertThat(response.getBody().reason()).contains("FAILED");
@@ -230,7 +230,7 @@ class RecoveryDecisionEndpointIT {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().decision()).isEqualTo(RecoveryDecisionType.MANUAL_ESCALATION);
         assertThat(response.getBody().state()).isEqualTo(ReportedState.UNKNOWN);
-        assertThat(response.getBody().confidence()).isEqualTo(1.0);
+        assertThat(response.getBody().confidence()).isGreaterThanOrEqualTo(0.85).isLessThan(1.0);
         assertThat(response.getBody().requiresMoreEvidence()).isFalse();
         assertThat(response.getBody().reason()).contains("UNKNOWN");
         assertThat(response.getBody().reason()).contains("outcome indeterminate");

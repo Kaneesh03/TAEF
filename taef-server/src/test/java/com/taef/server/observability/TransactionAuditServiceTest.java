@@ -116,14 +116,15 @@ class TransactionAuditServiceTest {
         evidenceFusionService = new EvidenceFusionService(evidenceRepository, transactionRepository, null) {
             @Override
             public FusionExecutionResult fuseTransactionEvidence(String transactionId) {
-                return new FusionExecutionResult(transactionId, stubFusionResult, stubEvidence.size());
+                return new FusionExecutionResult(transactionId, stubFusionResult, stubEvidence.size(), null);
             }
         };
 
         recoveryDecisionService = new RecoveryDecisionService(transactionRepository, evidenceFusionService, null) {
             @Override
-            public RecoveryExecutionResult evaluateRecoveryDecision(String transactionId) {
-                return new RecoveryExecutionResult(transactionId, stubDecision, stubEvidence.size());
+            public RecoveryDecision decideSnapshot(EvidenceFusionService.FusionExecutionResult snapshot) {
+                assertThat(snapshot.fusionResult()).isSameAs(stubFusionResult);
+                return stubDecision;
             }
         };
 

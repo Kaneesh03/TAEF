@@ -16,8 +16,8 @@ import java.util.Set;
  * RUNNING            -> IN_DOUBT, VERIFIED_SUCCESS, VERIFIED_FAILURE
  * IN_DOUBT           -> VERIFIED_SUCCESS, VERIFIED_FAILURE, RECOVERY_REQUIRED, MANUAL_ESCALATION
  * RECOVERY_REQUIRED  -> VERIFIED_SUCCESS, VERIFIED_FAILURE
- * VERIFIED_SUCCESS   -> COMPLETED
- * VERIFIED_FAILURE   -> COMPENSATED
+ * VERIFIED_SUCCESS   -> COMPLETED, MANUAL_ESCALATION
+ * VERIFIED_FAILURE   -> COMPENSATED, MANUAL_ESCALATION
  * </pre>
  *
  * <p>COMPLETED and COMPENSATED are terminal states — no transitions are allowed out of them.
@@ -48,10 +48,10 @@ public final class StateTransitionValidator {
                             TransactionState.VERIFIED_FAILURE),
 
                     TransactionState.VERIFIED_SUCCESS,
-                    EnumSet.of(TransactionState.COMPLETED),
+                    EnumSet.of(TransactionState.COMPLETED, TransactionState.MANUAL_ESCALATION),
 
                     TransactionState.VERIFIED_FAILURE,
-                    EnumSet.of(TransactionState.COMPENSATED)
+                    EnumSet.of(TransactionState.COMPENSATED, TransactionState.MANUAL_ESCALATION)
             );
 
     private StateTransitionValidator() {

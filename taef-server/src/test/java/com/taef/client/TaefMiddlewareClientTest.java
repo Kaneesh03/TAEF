@@ -74,13 +74,11 @@ class TaefMiddlewareClientTest {
     @DisplayName("registerTransaction invokes /api/v1/transactions with request body")
     void registerTransaction_sendsCorrectRequest() {
         CreateTransactionV1Response mockResp = new CreateTransactionV1Response(
-                "tx-12345", "ORD-999", TransactionState.RUNNING, Instant.now()
-        );
+                "tx-12345", "ORD-999", TransactionState.RUNNING, Instant.now());
         when(mockResponseSpec.body(eq(CreateTransactionV1Response.class))).thenReturn(mockResp);
 
         CreateTransactionV1Response response = client.registerTransaction(
-                "ORD-999", List.of("stock:P1"), List.of("payment", "inventory")
-        );
+                "ORD-999", List.of("stock:P1"), List.of("payment", "inventory"));
 
         assertNotNull(response);
         assertEquals("tx-12345", response.transactionId());
@@ -94,13 +92,11 @@ class TaefMiddlewareClientTest {
     @DisplayName("reportAmbiguous invokes /api/v1/transactions/{id}/ambiguous")
     void reportAmbiguous_sendsCorrectRequest() {
         ReportAmbiguousV1Response mockResp = new ReportAmbiguousV1Response(
-                "tx-12345", TransactionState.IN_DOUBT, true, "504 Gateway Timeout"
-        );
+                "tx-12345", TransactionState.IN_DOUBT, true, "504 Gateway Timeout");
         when(mockResponseSpec.body(eq(ReportAmbiguousV1Response.class))).thenReturn(mockResp);
 
         ReportAmbiguousV1Response response = client.reportAmbiguous(
-                "tx-12345", "504 Gateway Timeout", "payment"
-        );
+                "tx-12345", "504 Gateway Timeout", "payment");
 
         assertNotNull(response);
         assertEquals(TransactionState.IN_DOUBT, response.status());
@@ -114,8 +110,7 @@ class TaefMiddlewareClientTest {
     @DisplayName("getTransactionStatus invokes GET /api/v1/transactions/{id}")
     void getTransactionStatus_sendsGet() {
         TransactionStatusV1Response mockResp = new TransactionStatusV1Response(
-                "tx-12345", "ORD-999", "test-app", TransactionState.IN_DOUBT, 1, Instant.now(), Instant.now(), null
-        );
+                "tx-12345", "ORD-999", "test-app", TransactionState.IN_DOUBT, 1, Instant.now(), Instant.now(), null);
         when(mockResponseSpec.body(eq(TransactionStatusV1Response.class))).thenReturn(mockResp);
 
         TransactionStatusV1Response response = client.getTransactionStatus("tx-12345");
@@ -143,7 +138,8 @@ class TaefMiddlewareClientTest {
     @Test
     @DisplayName("getAuditTimeline invokes GET /api/v1/transactions/{id}/audit")
     void getAuditTimeline_sendsGet() {
-        when(mockResponseSpec.body(any(ParameterizedTypeReference.class))).thenReturn(Map.of("transactionId", "tx-12345"));
+        when(mockResponseSpec.body(any(ParameterizedTypeReference.class)))
+                .thenReturn(Map.of("transactionId", "tx-12345"));
 
         Map<String, Object> result = client.getAuditTimeline("tx-12345");
 
@@ -158,13 +154,11 @@ class TaefMiddlewareClientTest {
     void registerParticipant_sendsPost() {
         ParticipantConfigV1Response mockResp = new ParticipantConfigV1Response(
                 "payment", "https://api.payment.com", "/status", "/cancel",
-                Set.of("CONFIRM", "CANCEL"), 0.9, 3000, Instant.now()
-        );
+                Set.of("CONFIRM", "CANCEL"), 0.9, 3000, Instant.now());
         when(mockResponseSpec.body(eq(ParticipantConfigV1Response.class))).thenReturn(mockResp);
 
         RegisterParticipantV1Request request = new RegisterParticipantV1Request(
-                "payment", "https://api.payment.com", "/status", "/cancel", "CONFIRM,CANCEL", 0.9, 3000
-        );
+                "payment", "https://api.payment.com", "/status", "/cancel", "CONFIRM,CANCEL", 0.9, 3000);
 
         ParticipantConfigV1Response response = client.registerParticipant(request);
 
@@ -178,8 +172,7 @@ class TaefMiddlewareClientTest {
     @DisplayName("listParticipants invokes GET /api/v1/participants")
     void listParticipants_sendsGet() {
         ParticipantConfigV1Response p1 = new ParticipantConfigV1Response(
-                "p1", "https://api.p1.com", "/status", null, Set.of("CONFIRM"), 0.8, 2000, Instant.now()
-        );
+                "p1", "https://api.p1.com", "/status", null, Set.of("CONFIRM"), 0.8, 2000, Instant.now());
         when(mockResponseSpec.body(any(ParameterizedTypeReference.class))).thenReturn(List.of(p1));
 
         List<ParticipantConfigV1Response> list = client.listParticipants();

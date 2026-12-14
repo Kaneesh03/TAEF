@@ -96,7 +96,7 @@ public class TransactionAuditService {
                 tx.getCreatedAt(),
                 "TRANSACTION_CREATED",
                 "RECORDED_FACT",
-                "Transaction created with initial status " + tx.getCurrentState(),
+                "Transaction created with initial status CREATED",
                 Map.of("orderId", tx.getOrderId() != null ? tx.getOrderId() : "")
         ));
 
@@ -210,8 +210,8 @@ public class TransactionAuditService {
                     "Derived on-the-fly from persisted evidence observations"
             );
 
-            RecoveryDecisionService.RecoveryExecutionResult decisionExec = recoveryDecisionService.evaluateRecoveryDecision(transactionId);
-            RecoveryDecision decision = decisionExec.decision();
+            // Reusing the snapshot prevents decay between the displayed score and decision.
+            RecoveryDecision decision = recoveryDecisionService.decideSnapshot(fusionExec);
 
             derivedDecision = new DerivedDecisionSnapshot(
                     true,
@@ -229,7 +229,8 @@ public class TransactionAuditService {
                 timeline,
                 derivedFusion,
                 derivedDecision,
-                reservationSummaries
+                reservationSummaries,
+                tx.requiresCheckoutAuthority() ? transactionRepository.deliveryStatus(uuid) : List.of()
         );
     }
 
@@ -256,7 +257,8 @@ public class TransactionAuditService {
             List<TimelineEntry> timeline,
             DerivedFusionSnapshot latestFusion,
             DerivedDecisionSnapshot latestDecision,
-            List<ReservationSummary> reservations
+            List<ReservationSummary> reservations,
+            List<TransactionRepository.DeliveryStatus> recoveryActions
     ) {}
 
     public record TransactionSummary(

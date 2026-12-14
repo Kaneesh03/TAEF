@@ -92,13 +92,13 @@ public class CheckoutCoordinatorService {
 
         if (taefClient != null) {
             List<String> resourceLocks = List.of("stock:" + request.productId());
-            List<String> participantIds = List.of("payment_gateway", "inventory_service");
+            List<String> participantIds = List.of("payment_gateway", "inventory_service", "order_service");
 
             CreateTransactionV1Response regResponse = taefClient.registerTransaction(
                     orderId, resourceLocks, participantIds
             );
             transactionId = regResponse.transactionId();
-            taefState = regResponse.status().name();
+            taefState = regResponse.status() != null ? regResponse.status().name() : "RUNNING";
             order.setTransactionId(UUID.fromString(transactionId));
             orderRepository.save(order);
             log.info("Registered transaction {} with TAEF middleware for order {}", transactionId, orderId);
@@ -121,7 +121,7 @@ public class CheckoutCoordinatorService {
                         "Payment gateway gateway timeout (HTTP 504)",
                         "payment_gateway"
                 );
-                taefState = ambiguousResponse.status().name();
+                taefState = ambiguousResponse.status() != null ? ambiguousResponse.status().name() : "IN_DOUBT";
                 log.info("Reported ambiguous outcome to TAEF: state={}, recoveryScheduled={}",
                         taefState, ambiguousResponse.recoveryScheduled());
             } else {
@@ -151,3 +151,4 @@ public class CheckoutCoordinatorService {
             );
     }
 }
+

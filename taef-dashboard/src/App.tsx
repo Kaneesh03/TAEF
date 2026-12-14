@@ -243,8 +243,10 @@ export default function App() {
   const totalTxs = overview?.totalTransactions ?? 0;
   const countsByState = overview?.countsByState ?? {};
   const statesList = [
-    { key: "COMPLETED", label: "Completed", color: "bg-emerald-500", count: (countsByState["COMPLETED"] || 0) + (countsByState["VERIFIED_SUCCESS"] || 0) },
-    { key: "COMPENSATED", label: "Compensated", color: "bg-amber-500", count: (countsByState["COMPENSATED"] || 0) + (countsByState["VERIFIED_FAILURE"] || 0) },
+    { key: "COMPLETED", label: "Completed", color: "bg-emerald-500", count: countsByState["COMPLETED"] || 0 },
+    { key: "COMPENSATED", label: "Compensated", color: "bg-amber-500", count: countsByState["COMPENSATED"] || 0 },
+    { key: "VERIFIED_SUCCESS", label: "Pending confirmation", color: "bg-violet-400", count: countsByState["VERIFIED_SUCCESS"] || 0 },
+    { key: "VERIFIED_FAILURE", label: "Pending compensation", color: "bg-orange-400", count: countsByState["VERIFIED_FAILURE"] || 0 },
     { key: "IN_DOUBT", label: "In Doubt (Waiting)", color: "bg-blue-500", count: countsByState["IN_DOUBT"] || 0 },
     { key: "MANUAL_ESCALATION", label: "Manual Review", color: "bg-rose-500", count: countsByState["MANUAL_ESCALATION"] || 0 },
     { key: "RUNNING", label: "Running", color: "bg-sky-500", count: countsByState["RUNNING"] || 0 },
@@ -639,6 +641,8 @@ export default function App() {
                 { key: "ALL", label: "All" },
                 { key: "COMPLETED", label: "Completed" },
                 { key: "IN_DOUBT", label: "In Doubt" },
+                { key: "VERIFIED_SUCCESS", label: "Pending confirmation" },
+                { key: "VERIFIED_FAILURE", label: "Pending compensation" },
                 { key: "MANUAL_ESCALATION", label: "Escalated" },
                 { key: "COMPENSATED", label: "Compensated" },
                 { key: "RUNNING", label: "Running" },
@@ -928,7 +932,7 @@ export default function App() {
 
                               <div className="p-3.5 rounded-xl bg-neutral-900 border border-neutral-800">
                                 <div className="flex items-center justify-between text-xs text-neutral-400">
-                                  <span>Fusion Confidence</span>
+                                  <span>Current decision confidence</span>
                                   <span className="font-mono font-bold text-amber-300">
                                     {auditData.latestFusion.confidence != null
                                       ? `${(auditData.latestFusion.confidence * 100).toFixed(1)}%`
@@ -949,7 +953,11 @@ export default function App() {
                             {/* Scores by State */}
                             {auditData.latestFusion.scoresByState && (
                               <div className="space-y-2">
-                                <span className="text-xs font-medium text-neutral-400">Normalized Belief Masses by State:</span>
+                                <p className="text-xs font-medium text-neutral-400">Relative support by state</p>
+                                <p className="text-xs text-neutral-400">
+                                  Confidence can be lower than support when reports are old or less reliable.
+                                  This view recalculates scores when the audit loads.
+                                </p>
                                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                                   {Object.entries(auditData.latestFusion.scoresByState).map(([state, score]) => (
                                     <div key={state} className="p-2.5 rounded-lg bg-neutral-900 border border-neutral-800 flex items-center justify-between text-xs">
@@ -1032,6 +1040,26 @@ export default function App() {
                           </p>
                         )}
                       </div>
+
+                      {!!auditData.recoveryActions?.length && (
+                        <section className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-5 space-y-3">
+                          <h3 className="text-sm font-medium text-white">Participant acknowledgements</h3>
+                          {auditData.recoveryActions.map(item => (
+                            <div key={item.participantId} className="flex justify-between gap-3 text-xs">
+                              <div className="min-w-0 break-words">
+                                <div className="text-neutral-200">{item.participantId} · {item.action}</div>
+                                <div className="mt-1 text-neutral-400">
+                                  {item.attempts} {item.attempts === 1 ? 'attempt' : 'attempts'}
+                                  {item.lastHttpStatus != null && <> · HTTP {item.lastHttpStatus}</>}
+                                </div>
+                              </div>
+                              <span className={item.acknowledgedAt ? 'text-emerald-400' : 'text-amber-300'}>
+                                {item.acknowledgedAt ? 'Acknowledged' : 'Unconfirmed'}
+                              </span>
+                            </div>
+                          ))}
+                        </section>
+                      )}
 
                       {/* Resource Reservations */}
                       <div className="rounded-xl border border-neutral-800 bg-neutral-950/60 p-5 space-y-3">

@@ -13,7 +13,7 @@ public class OrderEvidenceSource extends AbstractHttpEvidenceSource {
 
     @Autowired
     public OrderEvidenceSource(
-            @Value("${taef.simulator.order-url:http://localhost:8082}") String baseUrl,
+            @Value("${taef.simulator.order-url:http://localhost:8084}") String baseUrl,
             RestClient.Builder restClientBuilder) {
         super(SOURCE_ID, "order", baseUrl, DEFAULT_RELIABILITY,
                 (restClientBuilder != null ? restClientBuilder : RestClient.builder()).build());

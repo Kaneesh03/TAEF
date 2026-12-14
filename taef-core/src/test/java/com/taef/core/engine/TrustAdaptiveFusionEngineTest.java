@@ -28,32 +28,32 @@ class TrustAdaptiveFusionEngineTest {
     }
 
     @Test
-    @DisplayName("1. Single SUCCESS evidence results in SUCCESS with 1.0 confidence")
+    @DisplayName("1. Single SUCCESS evidence results in SUCCESS with strength-bounded confidence")
     void testSingleSuccessEvidence() {
         Evidence e = new Evidence("PAYMENT", "TX-1", ReportedState.SUCCESS, now, 0.9);
         FusionResult result = engine.fuse(List.of(e), now);
 
         assertEquals(ReportedState.SUCCESS, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.90000, result.getConfidence(), 1e-9);
         assertEquals(1.0, result.getScoresByState().get(ReportedState.SUCCESS), 1e-9);
         assertEquals(0.0, result.getScoresByState().get(ReportedState.FAILED), 1e-9);
         assertEquals(0.0, result.getScoresByState().get(ReportedState.UNKNOWN), 1e-9);
     }
 
     @Test
-    @DisplayName("2. Single FAILED evidence results in FAILED with 1.0 confidence")
+    @DisplayName("2. Single FAILED evidence results in FAILED with strength-bounded confidence")
     void testSingleFailedEvidence() {
         Evidence e = new Evidence("PAYMENT", "TX-1", ReportedState.FAILED, now, 0.85);
         FusionResult result = engine.fuse(List.of(e), now);
 
         assertEquals(ReportedState.FAILED, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.85000, result.getConfidence(), 1e-9);
         assertEquals(1.0, result.getScoresByState().get(ReportedState.FAILED), 1e-9);
         assertEquals(0.0, result.getScoresByState().get(ReportedState.SUCCESS), 1e-9);
     }
 
     @Test
-    @DisplayName("3. Multiple sources agreeing on SUCCESS result in 1.0 confidence")
+    @DisplayName("3. Multiple sources agreeing on SUCCESS result in strength-bounded confidence")
     void testMultipleSourcesAgreeingSuccess() {
         Evidence e1 = new Evidence("PAYMENT", "TX-1", ReportedState.SUCCESS, now, 0.95);
         Evidence e2 = new Evidence("ORDER", "TX-1", ReportedState.SUCCESS, now, 0.90);
@@ -62,11 +62,11 @@ class TrustAdaptiveFusionEngineTest {
         FusionResult result = engine.fuse(List.of(e1, e2, e3), now);
 
         assertEquals(ReportedState.SUCCESS, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.99925, result.getConfidence(), 1e-9);
     }
 
     @Test
-    @DisplayName("4. Multiple sources agreeing on FAILED result in 1.0 confidence")
+    @DisplayName("4. Multiple sources agreeing on FAILED result in strength-bounded confidence")
     void testMultipleSourcesAgreeingFailed() {
         Evidence e1 = new Evidence("PAYMENT", "TX-1", ReportedState.FAILED, now, 0.9);
         Evidence e2 = new Evidence("ORDER", "TX-1", ReportedState.FAILED, now, 0.8);
@@ -74,7 +74,7 @@ class TrustAdaptiveFusionEngineTest {
         FusionResult result = engine.fuse(List.of(e1, e2), now);
 
         assertEquals(ReportedState.FAILED, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.98000, result.getConfidence(), 1e-9);
     }
 
     @Test
@@ -85,7 +85,7 @@ class TrustAdaptiveFusionEngineTest {
 
         FusionResult result = engine.fuse(List.of(e1, e2), now);
 
-        // Equal reliability and equal corroboration (k=1) yields equal 0.5 confidence -> tie
+        // Equal reliability and equal corroboration (k=1) yields equal 0.5 support -> tie
         assertEquals(0.5, result.getScoresByState().get(ReportedState.SUCCESS), 1e-6);
         assertEquals(0.5, result.getScoresByState().get(ReportedState.FAILED), 1e-6);
         assertEquals(ReportedState.UNKNOWN, result.getDecidedState()); // tie yields UNKNOWN
@@ -159,7 +159,7 @@ class TrustAdaptiveFusionEngineTest {
         FusionResult result = engine.fuse(List.of(e), now);
 
         assertEquals(ReportedState.UNKNOWN, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.70000, result.getConfidence(), 1e-9);
         assertEquals(1.0, result.getScoresByState().get(ReportedState.UNKNOWN), 1e-9);
     }
 
@@ -184,7 +184,7 @@ class TrustAdaptiveFusionEngineTest {
         FusionResult result = engine.fuse(List.of(e), now);
 
         assertEquals(ReportedState.SUCCESS, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(0.80000, result.getConfidence(), 1e-9);
         assertTrue(Double.isFinite(result.getConfidence()));
     }
 
@@ -198,7 +198,7 @@ class TrustAdaptiveFusionEngineTest {
         FusionResult result = engine.fuse(List.of(e1, e2), now);
 
         assertEquals(ReportedState.FAILED, result.getDecidedState());
-        assertTrue(result.getConfidence() > 0.99);
+        assertEquals(0.8, result.getConfidence(), 1e-9);
         assertTrue(Double.isFinite(result.getConfidence()));
     }
 
@@ -212,11 +212,11 @@ class TrustAdaptiveFusionEngineTest {
 
         // e1 clamped to 1.0, e2 clamped to 0.0 -> SUCCESS wins completely
         assertEquals(ReportedState.SUCCESS, result.getDecidedState());
-        assertEquals(1.0, result.getConfidence(), 1e-9);
+        assertEquals(1.00000, result.getConfidence(), 1e-9);
     }
 
     @Test
-    @DisplayName("15. Normalization guarantees all state confidences sum to 1.0")
+    @DisplayName("15. Normalization guarantees all state shares sum to 1.0")
     void testNormalizationSumToOne() {
         Evidence e1 = new Evidence("SRC-A", "TX-1", ReportedState.SUCCESS, now, 0.95);
         Evidence e2 = new Evidence("SRC-B", "TX-1", ReportedState.FAILED, now.minusSeconds(30), 0.75);
@@ -291,8 +291,8 @@ class TrustAdaptiveFusionEngineTest {
     }
 
     @Test
-    @DisplayName("19. Performance / Complexity test: executes in linear O(n) time for 5000 evidence items")
-    void testLinearPerformance() {
+    @DisplayName("19. Fuse 5000 evidence items within the runtime budget")
+    void testBatchPerformance() {
         List<Evidence> batch = new ArrayList<>();
         for (int i = 0; i < 5000; i++) {
             ReportedState state = (i % 2 == 0) ? ReportedState.SUCCESS : ReportedState.FAILED;

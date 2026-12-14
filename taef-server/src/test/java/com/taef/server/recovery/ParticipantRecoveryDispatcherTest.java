@@ -50,7 +50,8 @@ class ParticipantRecoveryDispatcherTest {
         when(bodySpec.header(anyString(), anyString())).thenReturn(bodySpec);
         when(bodySpec.body(any(Object.class))).thenReturn(bodySpec);
         when(bodySpec.retrieve()).thenReturn(responseSpec);
-        when(responseSpec.toBodilessEntity()).thenReturn(org.springframework.http.ResponseEntity.ok().build());
+        when(responseSpec.toEntity(ParticipantRecoveryDispatcher.Acknowledgement.class))
+                .thenReturn(org.springframework.http.ResponseEntity.noContent().build());
 
         dispatcher = new ParticipantRecoveryDispatcher(repository, restClient);
         TenantContext.clear(); // Ensure clean decoupled state
@@ -59,6 +60,28 @@ class ParticipantRecoveryDispatcherTest {
     @AfterEach
     void tearDown() {
         TenantContext.clear();
+    }
+
+    @Test
+    void finalAcknowledgementMustMatchActionAndKey() {
+        var command = new ParticipantRecoveryCommand("app", "tx", "payment", ParticipantRecoveryAction.CONFIRM, "key");
+        assertTrue(new ParticipantRecoveryDispatcher.Acknowledgement("key", "CONFIRM", "COMMITTED").matches(command));
+        assertFalse(new ParticipantRecoveryDispatcher.Acknowledgement("different", "CONFIRM", "SUCCESS").matches(command));
+        assertFalse(new ParticipantRecoveryDispatcher.Acknowledgement("key", "CANCEL", "SUCCESS").matches(command));
+        assertFalse(new ParticipantRecoveryDispatcher.Acknowledgement("key", "CONFIRM", "PENDING").matches(command));
+    }
+
+    @Test
+    void acceptedOrRedirectedIsNotFinal() {
+        var config = new ParticipantConfigEntity("app", "payment", "http://localhost", "/status",
+                "/action", "CONFIRM", .95, 3000);
+        for (int status : new int[]{200, 202, 302}) {
+            when(responseSpec.toEntity(ParticipantRecoveryDispatcher.Acknowledgement.class))
+                    .thenReturn(org.springframework.http.ResponseEntity.status(status).build());
+            var result = dispatcher.dispatchForParticipant(config, "app", "tx", RecoveryDecisionType.VERIFY_SUCCESS);
+            assertFalse(result.success());
+            assertEquals(status, result.httpStatusCode());
+        }
     }
 
     @Test
@@ -97,7 +120,7 @@ class ParticipantRecoveryDispatcherTest {
         assertEquals("payment_gateway", res.participantId());
         assertEquals(ParticipantRecoveryAction.CONFIRM, res.action());
         assertEquals("taef-rec-shop_app-tx-123-payment_gateway-confirm", res.idempotencyKey());
-        assertEquals(200, res.httpStatusCode());
+        assertEquals(204, res.httpStatusCode());
 
         verify(uriSpec).uri("https://api.payment.com/orders/tx-123/recovery");
         verify(bodySpec).header("Idempotency-Key", "taef-rec-shop_app-tx-123-payment_gateway-confirm");

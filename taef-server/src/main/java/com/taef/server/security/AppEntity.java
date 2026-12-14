@@ -28,6 +28,10 @@ public class AppEntity {
     public AppEntity() {
     }
 
+    public AppEntity(String appId, String name, String ownerEmail) {
+        this(appId, name, ownerEmail, Instant.now());
+    }
+
     public AppEntity(String appId, String name, String ownerEmail, Instant createdAt) {
         this.appId = appId;
         this.name = name;

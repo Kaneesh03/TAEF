@@ -43,9 +43,8 @@ public class StuckTransactionDetector {
     }
 
     /**
-     * Detects transactions currently in IN_DOUBT state whose updated_at timestamp is older than
-     * the configured stuck-threshold, whose next_retry_at is null or due, and whose retry attempts
-     * have not exceeded the policy max attempts.
+     * Initial IN_DOUBT detection uses updated_at. A scheduled retry uses next_retry_at in place of
+     * the configured stuck threshold. Both respect the retry budget.
      *
      * @return list of stuck transaction IDs
      */
@@ -108,6 +107,9 @@ public class StuckTransactionDetector {
         int count = 0;
         for (UUID txId : exhaustedIds) {
             try {
+                var tx = transactionRepository.lockForRecovery(txId).orElse(null);
+                if (tx == null || tx.getCurrentState() != TransactionState.IN_DOUBT
+                        || recoveryRetryPolicy.canRetry(tx.getRetryCount())) continue;
                 transactionCoordinator.transitionTo(
                         txId.toString(),
                         TransactionState.MANUAL_ESCALATION,

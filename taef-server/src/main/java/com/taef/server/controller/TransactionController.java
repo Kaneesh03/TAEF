@@ -75,6 +75,7 @@ public class TransactionController {
     @PostMapping("/{id}/transition")
     public ResponseEntity<TransitionResponse> transition(@PathVariable("id") String id,
                                                          @RequestBody TransitionRequest request) {
+        requireLegacyTransaction(id);
         transactionCoordinator.transitionTo(id, request.newState(), request.reason());
         return ResponseEntity.ok(new TransitionResponse(id, request.newState()));
     }
@@ -110,16 +111,7 @@ public class TransactionController {
 
     @PostMapping("/{id}/evidence/collect")
     public ResponseEntity<EvidenceCollectionResponse> collectEvidence(@PathVariable("id") String id) {
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(id);
-        } catch (IllegalArgumentException | NullPointerException e) {
-            throw new NoSuchElementException("transaction not found");
-        }
-
-        if (!transactionRepository.existsById(uuid)) {
-            throw new NoSuchElementException("transaction not found");
-        }
+        requireLegacyTransaction(id);
 
         List<Evidence> collected = evidenceCollector.collect(id);
         List<EvidenceDto> dtos = collected.stream()
@@ -133,6 +125,22 @@ public class TransactionController {
                 .toList();
 
         return ResponseEntity.ok(new EvidenceCollectionResponse(id, dtos));
+    }
+
+    private void requireLegacyTransaction(String id) {
+        UUID uuid;
+        try {
+            uuid = UUID.fromString(id);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new NoSuchElementException("transaction not found");
+        }
+
+        var tx = transactionRepository.findById(uuid)
+                .orElseThrow(() -> new NoSuchElementException("transaction not found"));
+        if (tx.requiresCheckoutAuthority()) {
+            throw new com.taef.server.engine.IllegalTransactionStateException(
+                    "Use the authenticated recovery pipeline for checkout transactions.");
+        }
     }
 
     @GetMapping("/{id}/evidence/fusion")
@@ -167,6 +175,7 @@ public class TransactionController {
 
     @PostMapping("/{id}/recovery/execute")
     public ResponseEntity<RecoveryExecutionResponse> executeRecovery(@PathVariable("id") String id) {
+        requireLegacyTransaction(id);
         RecoveryExecutionResult result = recoveryExecutionService.executeRecovery(id);
         return ResponseEntity.ok(new RecoveryExecutionResponse(
                 result.getTransactionId(),
@@ -182,6 +191,7 @@ public class TransactionController {
 
     @PostMapping("/{id}/reconcile")
     public ResponseEntity<ReconciliationResponse> reconcile(@PathVariable("id") String id) {
+        requireLegacyTransaction(id);
         ResourceReconciliationService.ReconciliationExecutionResult result =
                 resourceReconciliationService.reconcile(id);
         return ResponseEntity.ok(new ReconciliationResponse(

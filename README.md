@@ -1,10 +1,25 @@
 # TAEF — Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery
 
-A multi-module Java 25 / Gradle (Groovy DSL) distributed transaction assurance and recovery framework with mathematical evidence fusion (Dempster-Shafer theory), dynamic participant adapter contracts, SSRF protections, and an independent monitoring dashboard.
+A multi-module Java 25 / Gradle (Groovy DSL) distributed transaction assurance and recovery framework with trust-weighted evidence fusion, dynamic participant adapter contracts, SSRF protections, and an independent monitoring dashboard.
 
 ---
 
+## Run a local recovery demonstration
+
+**Database update.** Existing databases need [V7](taef-server/src/main/resources/db/migration/V7__checkout_authorities.sql) followed by [V8](taef-server/src/main/resources/db/migration/V8__recovery_delivery.sql). The disposable runner applies both automatically. See the [checkout authority rules](docs/review/PHASE_16.md) and [delivery contract and restart demonstration](docs/review/PHASE_17.md).
+
+With JAVA_HOME set, Node 22+ and PostgreSQL 16 tools installed, run these commands from PowerShell.
+
+```powershell
+.\gradlew.bat baselineClasspath
+node scripts/recovery-baseline.mjs 1 1 --demo-worker
+```
+
+The payment simulator records success and returns HTTP 504. Watch the worker recover the transaction using three HTTP observations and verify the reservation in a temporary local database. No real payment is made. See the [baseline guide](docs/review/BASELINE.md) for setup, scenarios and performance results.
+
 ## Architecture & Module Overview
+
+The engine reports both relative support and a [strength-bounded decision score](docs/review/PHASE_15.md). A lone source rated 0.10 can hold all the support for SUCCESS while contributing at most 0.10 confidence.
 
 ```
                           ┌────────────────────────┐
@@ -27,7 +42,7 @@ A multi-module Java 25 / Gradle (Groovy DSL) distributed transaction assurance a
 
 | Module | Technology | Port | Purpose |
 |---|---|---|---|
-| **taef-core** | Pure Java 25 (Java 21 target) | N/A | Pure domain models, Dempster-Shafer mathematical evidence fusion engine (`TrustAdaptiveFusionEngine`), adaptive reliability update logic (`ReliabilityUpdater`), state transition validation (`StateTransitionValidator`), and SPI interfaces. Zero web or Spring dependencies. |
+| **taef-core** | Pure Java 25 (Java 21 target) | N/A | Domain models, weighted evidence scoring with time decay and corroboration (`TrustAdaptiveFusionEngine`), adaptive reliability updates (`ReliabilityUpdater`), state transition validation (`StateTransitionValidator`), and SPI interfaces. Zero web or Spring dependencies. |
 | **taef-server** | Spring Boot 3.3.2 | `8080` | Core transaction assurance engine, REST APIs (`/api/v1/**`), PostgreSQL JPA persistence, dynamic participant adapter dispatcher with SSRF guard, autonomous recovery worker, and metrics registry. |
 | **taef-simulator** | Spring Boot 3.3.2 | `8081`, `8083`, `8084` | Simulated participant microservices for end-to-end recovery testing: Payment service on `8081`, Inventory service on `8083`, Order service on `8084`. |
 | **taef-dashboard** | React 19 + TypeScript + Vite | `8082` | Standalone multi-tenant monitoring dashboard. Provides real-time transaction overview, searchable transaction table, evidence fusion inspection drawer, participant health status, and chronological audit timelines. |
@@ -141,7 +156,7 @@ curl -X POST http://localhost:8080/demo/scenarios/transient-success
 ```
 
 ### 2. Inspect Chronological Audit Timeline
-Retrieve complete lifecycle timeline, Dempster-Shafer fusion evaluation, and participant recovery actions:
+Retrieve the transaction timeline, derived fusion scores and reservation history.
 ```bash
 curl http://localhost:8080/transactions/<transaction-id>/audit
 ```

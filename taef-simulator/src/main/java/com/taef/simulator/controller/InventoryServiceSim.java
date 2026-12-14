@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -171,5 +172,28 @@ public class InventoryServiceSim {
         Map<String, Integer> snapshot = new HashMap<>();
         stockStore.forEach((k, v) -> snapshot.put(k, v.get()));
         return snapshot;
+    }
+
+    /**
+     * Handles recovery actions (CONFIRM, CANCEL) dispatched by TAEF.
+     */
+    @PostMapping("/{id}/action")
+    public ResponseEntity<?> handleRecoveryAction(
+            @PathVariable String id,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
+            @RequestBody(required = false) Map<String, Object> body) {
+        String action = body != null && body.get("action") != null
+                ? body.get("action").toString().toUpperCase()
+                : "CONFIRM";
+
+        String resultStatus = "CONFIRM".equals(action) ? "COMMITTED" : "RELEASED";
+        statusStore.put(id, resultStatus);
+
+        return ResponseEntity.ok(Map.of(
+                "id", id,
+                "status", resultStatus,
+                "action", action,
+                "idempotencyKey", idempotencyKey != null ? idempotencyKey : ""
+        ));
     }
 }

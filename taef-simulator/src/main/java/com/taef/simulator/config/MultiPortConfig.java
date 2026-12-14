@@ -4,6 +4,7 @@ import org.apache.catalina.connector.Connector;
 import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServerFactoryCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -12,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
  *
  * <ul>
  *   <li>Port 8081 — PaymentServiceSim  (primary port, set via application.yml)</li>
- *   <li>Port 8082 — OrderServiceSim    (additional connector)</li>
+ *   <li>Port 8084 — OrderServiceSim    (additional connector, free 8082 for TAEF Dashboard)</li>
  *   <li>Port 8083 — InventoryServiceSim (additional connector)</li>
  * </ul>
  *
@@ -26,9 +27,10 @@ import org.springframework.context.annotation.Configuration;
 public class MultiPortConfig {
 
     @Bean
+    @ConditionalOnProperty(name = "taef.simulator.extra-ports", matchIfMissing = true)
     public WebServerFactoryCustomizer<TomcatServletWebServerFactory> additionalConnectors() {
         return factory -> {
-            factory.addAdditionalTomcatConnectors(createConnector(8082));
+            factory.addAdditionalTomcatConnectors(createConnector(8084));
             factory.addAdditionalTomcatConnectors(createConnector(8083));
         };
     }

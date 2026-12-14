@@ -34,17 +34,39 @@ public class BearerAuthenticationFilter extends OncePerRequestFilter {
     private static final String BEARER_PREFIX = "Bearer ";
 
     private final ApiKeyRepository apiKeyRepository;
+    private final DashboardSessionService dashboardSessionService;
+    private final AdminSecurityGuard adminSecurityGuard;
 
     public BearerAuthenticationFilter(ApiKeyRepository apiKeyRepository) {
+        this(apiKeyRepository, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public BearerAuthenticationFilter(
+            ApiKeyRepository apiKeyRepository,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) DashboardSessionService dashboardSessionService,
+            @org.springframework.beans.factory.annotation.Autowired(required = false) AdminSecurityGuard adminSecurityGuard) {
         this.apiKeyRepository = apiKeyRepository;
+        this.dashboardSessionService = dashboardSessionService;
+        this.adminSecurityGuard = adminSecurityGuard;
     }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
+        // Never filter CORS preflight OPTIONS requests
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+
         String path = request.getRequestURI();
 
         // Admin endpoints are authenticated by dedicated admin guard
         if (path.startsWith("/api/v1/admin")) {
+            return true;
+        }
+
+        // Public login endpoint for the dashboard
+        if (path.startsWith("/api/v1/dashboard/auth/login")) {
             return true;
         }
 
@@ -78,6 +100,46 @@ public class BearerAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+        // 1. Dashboard Session Token (dash_sess_*)
+        if (rawToken.startsWith("dash_sess_") && dashboardSessionService != null) {
+            Optional<DashboardSessionService.DashboardSession> sessionOpt = dashboardSessionService.getSession(rawToken);
+            if (sessionOpt.isEmpty()) {
+                sendUnauthorized(response, "Invalid or expired dashboard session token");
+                return;
+            }
+            DashboardSessionService.DashboardSession session = sessionOpt.get();
+            request.setAttribute("TAEF_DASHBOARD_SESSION", session);
+            if (session.authorizedAppIds().size() == 1 && !session.authorizedAppIds().contains("*")) {
+                TenantContext.setCurrentTenant(session.authorizedAppIds().get(0));
+            }
+            try {
+                filterChain.doFilter(request, response);
+            } finally {
+                TenantContext.clear();
+            }
+            return;
+        }
+
+        // 2. Master Admin Credential (Operator)
+        if (adminSecurityGuard != null && adminSecurityGuard.isAuthorized(authHeader)) {
+            DashboardSessionService.DashboardSession operatorSession = new DashboardSessionService.DashboardSession(
+                    "operator_master",
+                    "admin",
+                    "OPERATOR",
+                    java.util.List.of("*"),
+                    Instant.now(),
+                    Instant.now().plus(java.time.Duration.ofHours(24))
+            );
+            request.setAttribute("TAEF_DASHBOARD_SESSION", operatorSession);
+            try {
+                filterChain.doFilter(request, response);
+            } finally {
+                TenantContext.clear();
+            }
+            return;
+        }
+
+        // 3. Application API Key
         String keyHash;
         try {
             keyHash = AppProvisioningService.hashKey(rawToken);

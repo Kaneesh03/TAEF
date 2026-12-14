@@ -14,6 +14,19 @@ allprojects {
 subprojects {
     apply plugin: 'java'
 
+    // Launch isolated baseline JVMs without requiring an executable Spring Boot jar.
+    if (name in ['taef-server', 'taef-simulator']) {
+        tasks.register('baselineClasspath') {
+            dependsOn classes
+            def target = layout.buildDirectory.file('baseline/classpath.txt')
+            doLast {
+                def file = target.get().asFile
+                file.parentFile.mkdirs()
+                file.setText(sourceSets.main.runtimeClasspath.asPath, 'UTF-8')
+            }
+        }
+    }
+
     java {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21

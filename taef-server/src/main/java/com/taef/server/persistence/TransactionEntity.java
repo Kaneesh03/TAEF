@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@org.hibernate.annotations.DynamicUpdate
 @Table(name = "transactions")
 public class TransactionEntity {
 
@@ -44,6 +45,32 @@ public class TransactionEntity {
 
     @Column(name = "reliability_learned", nullable = false)
     private boolean reliabilityLearned = false;
+
+    @Column(name = "payment_source", length = 100, updatable = false)
+    private String paymentSource;
+    @Column(name = "inventory_source", length = 100, updatable = false)
+    private String inventorySource;
+    @Column(name = "order_source", length = 100, updatable = false)
+    private String orderSource;
+    @Column(name = "evidence_batch")
+    private UUID evidenceBatch;
+
+    public void bindCheckout(String payment, String inventory, String order) {
+        paymentSource = payment;
+        inventorySource = inventory;
+        orderSource = order;
+    }
+
+    public boolean requiresCheckoutAuthority() {
+        // Unbound historical tenant records must not silently fall back to voting.
+        return paymentSource != null || !"default_app".equals(appId);
+    }
+
+    public String getPaymentSource() { return paymentSource; }
+    public String getInventorySource() { return inventorySource; }
+    public String getOrderSource() { return orderSource; }
+    public UUID getEvidenceBatch() { return evidenceBatch; }
+    public void setEvidenceBatch(UUID batch) { evidenceBatch = batch; }
 
     public TransactionEntity() {
     }

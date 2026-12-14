@@ -52,7 +52,7 @@ class TransactionAuditControllerTest {
                 List.of(new TransactionAuditService.TimelineEntry(now, "TRANSACTION_CREATED", "RECORDED_FACT", "Created", Map.of())),
                 new TransactionAuditService.DerivedFusionSnapshot(true, "COMMITTED", 0.95, Map.of("COMMITTED", 0.95), 1, "Derived"),
                 new TransactionAuditService.DerivedDecisionSnapshot(true, "VERIFY_SUCCESS", 0.95, 0.80, "Reason", false, "Derived"),
-                List.of()
+                List.of(), List.of()
         );
 
         ResponseEntity<TransactionAuditService.TransactionAuditResponse> response =

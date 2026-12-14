@@ -80,6 +80,7 @@ public class RecoveryWorker {
     public RecoveryCycleResult runRecoveryCycle() {
         long startTime = System.currentTimeMillis();
         log.info("Starting recovery worker cycle (batchSize={})", batchSize);
+        autonomousRecoveryPipeline.resumeDueDeliveries(batchSize);
 
         // Step 1: Housekeeping — Reclaim expired leases
         int reclaimedLeases = 0;

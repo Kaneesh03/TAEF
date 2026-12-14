@@ -5,6 +5,7 @@ import com.taef.server.participant.ParticipantConfigEntity;
 import com.taef.server.participant.ParticipantConfigRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -43,6 +44,7 @@ public class ParticipantRecoveryDispatcher {
     private final ParticipantConfigRepository participantConfigRepository;
     private final RestClient customRestClient;
 
+    @Autowired
     public ParticipantRecoveryDispatcher(ParticipantConfigRepository participantConfigRepository) {
         this(participantConfigRepository, null);
     }
@@ -136,7 +138,7 @@ public class ParticipantRecoveryDispatcher {
         return executeDispatch(config, command);
     }
 
-    private Optional<ParticipantRecoveryAction> resolveActionForParticipant(
+    Optional<ParticipantRecoveryAction> resolveActionForParticipant(
             ParticipantConfigEntity config,
             RecoveryDecisionType decision) {
         if (decision == RecoveryDecisionType.VERIFY_SUCCESS) {
@@ -155,7 +157,7 @@ public class ParticipantRecoveryDispatcher {
         return Optional.empty();
     }
 
-    private ParticipantRecoveryResult executeDispatch(ParticipantConfigEntity config, ParticipantRecoveryCommand command) {
+    ParticipantRecoveryResult executeDispatch(ParticipantConfigEntity config, ParticipantRecoveryCommand command) {
         String fullUri = resolveFullUri(config.getBaseUrl(), config.getRecoveryActionPath(), command.transactionId());
 
         RestClient client = getRestClient(config.getTimeoutMs());
@@ -172,18 +174,25 @@ public class ParticipantRecoveryDispatcher {
                 command.action(), command.participantId(), fullUri, command.idempotencyKey());
 
         try {
-            client.post()
+            var response = client.post()
                     .uri(fullUri)
                     .contentType(MediaType.APPLICATION_JSON)
                     .header("Idempotency-Key", command.idempotencyKey())
                     .header("X-TAEF-Tenant", command.appId())
                     .body(payload)
                     .retrieve()
-                    .toBodilessEntity();
+                    .toEntity(Acknowledgement.class);
+
+            int status = response.getStatusCode().value();
+            Acknowledgement ack = response.getBody();
+            if (status != 204 && (status != 200 || ack == null || !ack.matches(command))) {
+                return ParticipantRecoveryResult.failure(command.participantId(), command.action(),
+                        command.idempotencyKey(), status, "Missing or mismatched final acknowledgement");
+            }
 
             log.info("Successfully dispatched recovery action {} to participant '{}'", command.action(), command.participantId());
             return ParticipantRecoveryResult.success(
-                    command.participantId(), command.action(), command.idempotencyKey(), 200, "Action accepted"
+                    command.participantId(), command.action(), command.idempotencyKey(), status, "Action acknowledged"
             );
         } catch (RestClientResponseException ex) {
             int statusCode = ex.getStatusCode().value();
@@ -200,6 +209,18 @@ public class ParticipantRecoveryDispatcher {
                     command.participantId(), command.action(), command.idempotencyKey(), 500,
                     "Dispatch failure: " + ex.getMessage()
             );
+        }
+    }
+
+    record Acknowledgement(String idempotencyKey, String action, String status) {
+        boolean matches(ParticipantRecoveryCommand command) {
+            if (!command.idempotencyKey().equals(idempotencyKey) || !command.action().name().equals(action)
+                    || status == null) return false;
+            return switch (command.action()) {
+                case CONFIRM -> java.util.Set.of("SUCCESS", "CONFIRMED", "COMMITTED").contains(status);
+                case CANCEL -> java.util.Set.of("CANCELLED", "RELEASED").contains(status);
+                case COMPENSATE -> java.util.Set.of("COMPENSATED", "RELEASED", "CANCELLED").contains(status);
+            };
         }
     }
 

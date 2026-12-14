@@ -98,7 +98,7 @@ class EvidenceFusionEndpointIT {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().transactionId()).isEqualTo(txId);
         assertThat(response.getBody().decidedState()).isEqualTo(ReportedState.SUCCESS);
-        assertThat(response.getBody().confidence()).isEqualTo(1.0);
+        assertThat(response.getBody().confidence()).isGreaterThanOrEqualTo(0.85).isLessThan(1.0);
         assertThat(response.getBody().evidenceCount()).isEqualTo(2);
         assertThat(response.getBody().scoresByState()).containsEntry(ReportedState.SUCCESS, 1.0);
         assertThat(response.getBody().scoresByState()).containsEntry(ReportedState.FAILED, 0.0);

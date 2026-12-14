@@ -4,8 +4,10 @@ import com.taef.core.engine.TransactionCoordinator;
 import com.taef.core.model.TransactionState;
 import com.taef.server.api.v1.dto.CreateTransactionV1Request;
 import com.taef.server.api.v1.dto.CreateTransactionV1Response;
+import com.taef.server.api.v1.dto.DashboardOverviewResponse;
 import com.taef.server.api.v1.dto.ReportAmbiguousV1Request;
 import com.taef.server.api.v1.dto.ReportAmbiguousV1Response;
+import com.taef.server.api.v1.dto.TransactionListV1Response;
 import com.taef.server.api.v1.dto.TransactionStatusV1Response;
 import com.taef.server.engine.AutonomousRecoveryPipeline;
 import com.taef.server.observability.TransactionAuditService;
@@ -17,6 +19,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -57,7 +62,7 @@ class TransactionV1ControllerTest {
                 transactionCoordinator,
                 transactionRepository,
                 autonomousRecoveryPipeline,
-                transactionAuditService
+                transactionAuditService, true
         );
 
         TenantContext.setCurrentTenant(TENANT_A);
@@ -120,6 +125,32 @@ class TransactionV1ControllerTest {
         assertThat(body.recoveryScheduled()).isTrue();
 
         verify(transactionCoordinator).transitionTo(txId.toString(), TransactionState.IN_DOUBT, "504 Gateway Timeout during charge");
+    }
+
+    @Test
+    void disabledWorkerDoesNotPromiseAutomaticRecovery() {
+        var manual = new TransactionV1Controller(transactionCoordinator, transactionRepository,
+                autonomousRecoveryPipeline, transactionAuditService, false);
+        UUID id = UUID.randomUUID();
+        var tx = new TransactionEntity(id, TENANT_A, "ORDER-101", TransactionState.IN_DOUBT,
+                Instant.now(), Instant.now(), 0, null);
+        when(transactionRepository.findByTransactionIdAndAppId(id, TENANT_A)).thenReturn(Optional.of(tx));
+        var response = manual.reportAmbiguousOutcome(id.toString(), null);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(((ReportAmbiguousV1Response) response.getBody()).recoveryScheduled()).isFalse();
+        Mockito.verifyNoInteractions(transactionCoordinator);
+    }
+
+    @Test
+    void terminalTransactionDoesNotReturnFalseInDoubtStatus() {
+        UUID id = UUID.randomUUID();
+        var tx = new TransactionEntity(id, TENANT_A, "ORDER-101", TransactionState.COMPLETED,
+                Instant.now(), Instant.now(), 0, null);
+        when(transactionRepository.findByTransactionIdAndAppId(id, TENANT_A)).thenReturn(Optional.of(tx));
+        var response = controller.reportAmbiguousOutcome(id.toString(), null);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(((ReportAmbiguousV1Response) response.getBody()).status()).isEqualTo(TransactionState.COMPLETED);
+        Mockito.verifyNoInteractions(transactionCoordinator);
     }
 
     @Test
@@ -205,7 +236,7 @@ class TransactionV1ControllerTest {
     void getTransactionAudit_ownedTransaction_returns200() {
         String txId = UUID.randomUUID().toString();
         TransactionAuditService.TransactionAuditResponse mockAudit = new TransactionAuditService.TransactionAuditResponse(
-                null, List.of(), null, null, List.of()
+                null, List.of(), null, null, List.of(), List.of()
         );
         when(transactionAuditService.buildAuditTimeline(txId, TENANT_A)).thenReturn(mockAudit);
 
@@ -213,5 +244,68 @@ class TransactionV1ControllerTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isEqualTo(mockAudit);
+    }
+
+    @Test
+    @DisplayName("List transactions scopes query to current tenant and returns paginated result")
+    void listTransactions_ownedTenant_returnsPaginatedList() {
+        UUID txId = UUID.randomUUID();
+        Instant now = Instant.now();
+        TransactionEntity entity = new TransactionEntity(txId, TENANT_A, "ORDER-555", TransactionState.COMPLETED, now, now, 0, null);
+        PageImpl<TransactionEntity> page = new PageImpl<>(List.of(entity), PageRequest.of(0, 10), 1);
+
+        when(transactionRepository.findTransactions(eq(TENANT_A), eq(null), eq(null), any(Pageable.class)))
+                .thenReturn(page);
+
+        ResponseEntity<TransactionListV1Response> response = controller.listTransactions(null, null, 0, 10);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        TransactionListV1Response body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.totalElements()).isEqualTo(1);
+        assertThat(body.transactions()).hasSize(1);
+        assertThat(body.transactions().get(0).transactionId()).isEqualTo(txId.toString());
+        assertThat(body.transactions().get(0).orderId()).isEqualTo("ORDER-555");
+        assertThat(body.transactions().get(0).recoveryStatus()).isEqualTo("COMPLETED");
+
+        verify(transactionRepository).findTransactions(eq(TENANT_A), eq(null), eq(null), any(Pageable.class));
+    }
+
+    @Test
+    @DisplayName("List transactions with search and state filter sanitizes and queries repository")
+    void listTransactions_withSearchAndState_filtersCorrectly() {
+        when(transactionRepository.findTransactions(eq(TENANT_A), eq("IN_DOUBT"), eq("ORDER-99"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 10), 0));
+
+        ResponseEntity<TransactionListV1Response> response = controller.listTransactions("  ORDER-99  ", "in_doubt", 0, 10);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        verify(transactionRepository).findTransactions(eq(TENANT_A), eq("IN_DOUBT"), eq("ORDER-99"), any(Pageable.class));
+    }
+
+    @Test
+    @DisplayName("Get overview calculates state counts, waiting, and completed recovery metrics")
+    void getOverview_calculatesMetricsCorrectly() {
+        List<Object[]> mockCounts = List.of(
+                new Object[]{"COMPLETED", 15L},
+                new Object[]{"IN_DOUBT", 2L},
+                new Object[]{"MANUAL_ESCALATION", 1L},
+                new Object[]{"COMPENSATED", 3L},
+                new Object[]{"RUNNING", 4L}
+        );
+        when(transactionRepository.countByStateForApp(TENANT_A)).thenReturn(mockCounts);
+
+        ResponseEntity<DashboardOverviewResponse> response = controller.getOverview();
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        DashboardOverviewResponse body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.appId()).isEqualTo(TENANT_A);
+        assertThat(body.totalTransactions()).isEqualTo(25L);
+        assertThat(body.waitingCount()).isEqualTo(2L);
+        assertThat(body.manualEscalationCount()).isEqualTo(1L);
+        assertThat(body.recoveredCompletedCount()).isEqualTo(15L);
+        assertThat(body.recoveredCompensatedCount()).isEqualTo(3L);
+        assertThat(body.runningCount()).isEqualTo(4L);
     }
 }

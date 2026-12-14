@@ -85,7 +85,8 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
                 );
 
                 Evidence evidence = source.query(transactionId);
-                if (evidence != null) {
+                if (evidence != null && source.getSourceId().equals(evidence.getSourceId())
+                        && transactionId.equals(evidence.getTransactionId())) {
                     Evidence normalized = new Evidence(
                             evidence.getSourceId(),
                             evidence.getTransactionId(),
@@ -95,7 +96,7 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
                     );
                     collected.add(normalized);
                 } else {
-                    log.warn("Evidence source '{}' returned null evidence for transaction '{}'",
+                    log.warn("Evidence source '{}' returned absent or mismatched evidence for transaction '{}'",
                             source.getSourceId(), transactionId);
                 }
             } catch (Exception ex) {
@@ -106,7 +107,9 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
             }
         }
 
-        // Persist all successfully collected evidence into PostgreSQL
+        // Advance even on an empty sweep. A failed query cannot reuse a prior confirmation.
+        UUID batch = UUID.randomUUID();
+        if (tx.requiresCheckoutAuthority()) tx.setEvidenceBatch(batch);
         for (Evidence evidence : collected) {
             EvidenceEntity entity = new EvidenceEntity(
                     uuid,
@@ -115,6 +118,7 @@ public class EvidenceCollectorImpl implements EvidenceCollector {
                     evidence.getSourceReliabilityAtCapture(),
                     evidence.getTimestamp()
             );
+            entity.setEvidenceBatch(batch);
             evidenceRepository.save(entity);
         }
 

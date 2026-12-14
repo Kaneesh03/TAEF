@@ -9,25 +9,19 @@ import com.taef.core.model.TransactionState;
 import com.taef.server.evidence.ReliabilityLearningService;
 import com.taef.server.persistence.TransactionEntity;
 import com.taef.server.persistence.TransactionRepository;
-import com.taef.server.recovery.ParticipantRecoveryDispatcher;
-import com.taef.server.recovery.ParticipantRecoveryResult;
+import com.taef.server.recovery.RecoveryDeliveryService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
 /**
  * Orchestrates the end-to-end recovery pipeline for a single distributed transaction:
- * Evidence Collection &rarr; Fusion &amp; Decision &rarr; Decision Execution &rarr; Resource Reconciliation &rarr; Participant Dispatch &rarr; Adaptive Reliability Learning.
- *
- * <p><b>Database Boundaries:</b> This service is explicitly NOT annotated with {@code @Transactional}.
- * Keeping the orchestrator non-transactional ensures that no database connections or row locks are held
- * open during potentially slow or remote evidence collection calls. Each downstream stage manages its own
- * properly scoped transactions.
+ * Evidence collection, verification, durable participant delivery, resource reconciliation and learning.
+ * Each stage controls its own transaction boundary.
  */
 @Service
 public class AutonomousRecoveryPipeline {
@@ -38,7 +32,7 @@ public class AutonomousRecoveryPipeline {
     private final RecoveryExecutionService recoveryExecutionService;
     private final ResourceReconciliationService resourceReconciliationService;
     private final TransactionRepository transactionRepository;
-    private final ParticipantRecoveryDispatcher participantRecoveryDispatcher;
+    private final RecoveryDeliveryService delivery;
     private final ReliabilityLearningService reliabilityLearningService;
 
     public AutonomousRecoveryPipeline(
@@ -54,8 +48,8 @@ public class AutonomousRecoveryPipeline {
             RecoveryExecutionService recoveryExecutionService,
             ResourceReconciliationService resourceReconciliationService,
             TransactionRepository transactionRepository,
-            ParticipantRecoveryDispatcher participantRecoveryDispatcher) {
-        this(evidenceCollector, recoveryExecutionService, resourceReconciliationService, transactionRepository, participantRecoveryDispatcher, null);
+            RecoveryDeliveryService delivery) {
+        this(evidenceCollector, recoveryExecutionService, resourceReconciliationService, transactionRepository, delivery, null);
     }
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -64,13 +58,13 @@ public class AutonomousRecoveryPipeline {
             RecoveryExecutionService recoveryExecutionService,
             ResourceReconciliationService resourceReconciliationService,
             TransactionRepository transactionRepository,
-            @org.springframework.beans.factory.annotation.Autowired(required = false) ParticipantRecoveryDispatcher participantRecoveryDispatcher,
+            RecoveryDeliveryService delivery,
             @org.springframework.beans.factory.annotation.Autowired(required = false) ReliabilityLearningService reliabilityLearningService) {
         this.evidenceCollector = Objects.requireNonNull(evidenceCollector, "evidenceCollector must not be null");
         this.recoveryExecutionService = Objects.requireNonNull(recoveryExecutionService, "recoveryExecutionService must not be null");
         this.resourceReconciliationService = Objects.requireNonNull(resourceReconciliationService, "resourceReconciliationService must not be null");
         this.transactionRepository = Objects.requireNonNull(transactionRepository, "transactionRepository must not be null");
-        this.participantRecoveryDispatcher = participantRecoveryDispatcher;
+        this.delivery = delivery;
         this.reliabilityLearningService = reliabilityLearningService;
     }
 
@@ -82,7 +76,7 @@ public class AutonomousRecoveryPipeline {
         this.recoveryExecutionService = null;
         this.resourceReconciliationService = null;
         this.transactionRepository = null;
-        this.participantRecoveryDispatcher = null;
+        this.delivery = null;
         this.reliabilityLearningService = null;
     }
 
@@ -118,6 +112,10 @@ public class AutonomousRecoveryPipeline {
         TransactionState stateBefore = entityOpt.get().getCurrentState();
 
         try {
+            if (entityOpt.get().requiresCheckoutAuthority() && (stateBefore == TransactionState.VERIFIED_SUCCESS
+                    || stateBefore == TransactionState.VERIFIED_FAILURE)) {
+                return deliver(entityOpt.get(), stateBefore, RecoveryExecutionStatus.ALREADY_APPLIED);
+            }
             // Stage 1: Collect fresh evidence from all registered evidence sources
             log.info("Starting autonomous recovery for transaction {} from state {}", transactionId, stateBefore);
             evidenceCollector.collect(transactionId);
@@ -136,7 +134,11 @@ public class AutonomousRecoveryPipeline {
             TransactionState finalState = postExecState;
             String message = execResult.getReason();
 
-            if (postExecState == TransactionState.VERIFIED_SUCCESS || postExecState == TransactionState.VERIFIED_FAILURE) {
+            if ((execStatus == RecoveryExecutionStatus.APPLIED || execStatus == RecoveryExecutionStatus.ALREADY_APPLIED)
+                    && (postExecState == TransactionState.VERIFIED_SUCCESS || postExecState == TransactionState.VERIFIED_FAILURE)) {
+                if (entityOpt.get().requiresCheckoutAuthority()) {
+                    return deliver(transactionRepository.findById(uuid).orElseThrow(), stateBefore, execStatus);
+                }
                 ResourceReconciliationService.ReconciliationExecutionResult reconResult =
                         resourceReconciliationService.reconcile(transactionId);
                 reconciliationStatus = reconResult.status();
@@ -144,32 +146,9 @@ public class AutonomousRecoveryPipeline {
                 message = execResult.getReason() + " | Reconciliation: " + reconResult.message();
                 log.info("Resource reconciliation for transaction {} resulted in state {}", transactionId, finalState);
 
-                // Stage 4: Remote participant recovery action dispatch
-                if (participantRecoveryDispatcher != null && decisionType != null) {
-                    try {
-                        String appId = entityOpt.get().getAppId();
-                        List<ParticipantRecoveryResult> dispatchResults =
-                                participantRecoveryDispatcher.dispatchRecovery(appId, transactionId, decisionType);
-                        log.info("Dispatched recovery actions to {} participant(s) for transaction {}",
-                                dispatchResults.size(), transactionId);
-                    } catch (Exception dispatchEx) {
-                        log.error("Error during participant recovery dispatch for transaction {}: {}",
-                                transactionId, dispatchEx.getMessage(), dispatchEx);
-                    }
-                }
             }
 
-            // Stage 5: Adaptive Reliability Learning (after verified outcome in COMPLETED/COMPENSATED)
-            if (reliabilityLearningService != null && (finalState == TransactionState.COMPLETED || finalState == TransactionState.COMPENSATED)) {
-                try {
-                    reliabilityLearningService.learnFromOutcome(uuid);
-                    log.info("Adaptive reliability learning applied for transaction {}", transactionId);
-                } catch (Exception learnEx) {
-                    log.error("Error during reliability learning for transaction {}: {}",
-                            transactionId, learnEx.getMessage(), learnEx);
-                }
-            }
-
+            learn(uuid, finalState);
             boolean success = (finalState == TransactionState.COMPLETED || finalState == TransactionState.COMPENSATED);
             double fusedConfidence = execResult.getDecision() != null ? execResult.getDecision().getConfidence() : 0.0;
 
@@ -204,6 +183,31 @@ public class AutonomousRecoveryPipeline {
                     "Pipeline error: " + e.getMessage(),
                     0.0
             );
+        }
+    }
+
+    public void resumeDueDeliveries(int limit) {
+        if (delivery == null) return;
+        for (UUID id : delivery.due(limit)) processTransaction(id.toString());
+    }
+
+    private RecoveryPipelineResult deliver(TransactionEntity tx, TransactionState before, RecoveryExecutionStatus status) {
+        var outcome = delivery.deliver(tx);
+        var decision = tx.getCurrentState() == TransactionState.VERIFIED_SUCCESS
+                ? RecoveryDecisionType.VERIFY_SUCCESS : RecoveryDecisionType.VERIFY_FAILURE;
+        boolean done = outcome.state() == TransactionState.COMPLETED || outcome.state() == TransactionState.COMPENSATED;
+        if (done) learn(tx.getTransactionId(), outcome.state());
+        return new RecoveryPipelineResult(tx.getTransactionId().toString(), before, outcome.state(), decision,
+                status, outcome.reconciliation(), done, outcome.message(), outcome.confidence());
+    }
+
+    private void learn(UUID id, TransactionState state) {
+        if (reliabilityLearningService != null && (state == TransactionState.COMPLETED || state == TransactionState.COMPENSATED)) {
+            try {
+                reliabilityLearningService.learnFromOutcome(id);
+            } catch (Exception ex) {
+                log.error("Reliability learning failed for {}", id, ex);
+            }
         }
     }
 

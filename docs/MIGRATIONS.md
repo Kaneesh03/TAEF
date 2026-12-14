@@ -10,6 +10,27 @@ Automated Flyway migrations during application startup are permanently **disable
 
 The developer/operator applies all migrations manually.
 
+### Phase 17 rollout
+
+After V7, apply [V8](../taef-server/src/main/resources/db/migration/V8__recovery_delivery.sql) or the [Supabase equivalent](../supabase/migrations/20261214000002_recovery_delivery.sql) once. Verify that recovery_jobs and recovery_actions exist with row level security enabled and the server database role has access. The two tables contain tenant delivery records, including endpoint configuration. Keep them private to the backend. Review any pre-existing VERIFIED_SUCCESS and VERIFIED_FAILURE transactions separately. V8 never invents acknowledgement records or replays historical payments. The schema now has 14 application tables.
+
+### Phase 16 rollout
+
+Before starting the updated server on an existing schema, apply [V7](../taef-server/src/main/resources/db/migration/V7__checkout_authorities.sql) or its [Supabase equivalent](../supabase/migrations/20261214000001_checkout_authorities.sql) once using the database's migration process. The local disposable baseline uses Flyway and requires no managed database.
+
+V7 adds nullable payment_source, inventory_source, order_source and evidence_batch columns to transactions, and evidence_batch to evidence. It leaves existing rows unchanged. Review unresolved tenant transactions created before V7 individually. They lack trusted bindings and cannot be automatically verified. Do not reconstruct payment confirmation from a historical vote. See [Phase 16](review/PHASE_16.md).
+
+```sql
+SELECT table_name, column_name, data_type
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND ((table_name = 'transactions' AND column_name IN
+       ('payment_source','inventory_source','order_source','evidence_batch'))
+    OR (table_name = 'evidence' AND column_name = 'evidence_batch'));
+```
+
+Expect five rows. Both evidence_batch columns should be UUIDs.
+
 ### The Canonical Authoring Process:
 1. **Flyway Migration First**: Always author the migration in `taef-server/src/main/resources/db/migration/` following the Flyway naming convention:
    `V<N>__<description>.sql` (e.g., `V5__enable_row_level_security.sql`).
@@ -24,9 +45,9 @@ The developer/operator applies all migrations manually.
 
 ---
 
-## 2. Table Inventory (12 Core Tables)
+## 2. Table inventory after V8
 
-The TAEF transactional and domain architecture comprises exactly 12 public tables:
+TAEF uses 14 application tables in the public schema.
 
 1. `transactions`
 2. `transaction_events`
@@ -40,8 +61,8 @@ The TAEF transactional and domain architecture comprises exactly 12 public table
 10. `apps`
 11. `api_keys`
 12. `participant_configs`
-
-*(Note: Migration V6 adds the `reliability_learned` column to `transactions`; the total table count remains 12).*
+13. `recovery_jobs`
+14. `recovery_actions`
 
 ---
 
@@ -49,19 +70,22 @@ The TAEF transactional and domain architecture comprises exactly 12 public table
 
 After applying migrations in the Supabase SQL editor, verify schema health and row-level security using the following SQL queries:
 
-### Verify Table Count (Expect: 12)
+### Verify application table count
 ```sql
-SELECT count(*) 
-FROM information_schema.tables 
-WHERE table_schema = 'public';
--- Expected result: 12 (both before and after V6, as V6 adds a column only)
+SELECT count(*)
+FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+AND table_name IN ('transactions', 'transaction_events', 'evidence_sources', 'evidence',
+    'resources', 'resource_reservations', 'products', 'orders', 'order_items', 'apps',
+    'api_keys', 'participant_configs', 'recovery_jobs', 'recovery_actions');
+-- Expect 14 after V8
 ```
 
 ### Verify Row-Level Security Status (Expect: all `relrowsecurity = true`)
 ```sql
 SELECT relname, relrowsecurity 
 FROM pg_class 
-WHERE relname IN (
+WHERE relnamespace = 'public'::regnamespace AND relname IN (
     'transactions',
     'transaction_events',
     'evidence_sources',
@@ -73,10 +97,12 @@ WHERE relname IN (
     'order_items',
     'apps',
     'api_keys',
-    'participant_configs'
+    'participant_configs',
+    'recovery_jobs',
+    'recovery_actions'
 )
 ORDER BY relname;
--- Expected result: all 12 rows must have relrowsecurity = true
+-- All 14 rows should have relrowsecurity = true
 ```
 
 ### Verify V6 Column Presence
@@ -94,5 +120,6 @@ WHERE table_schema = 'public'
 ## 4. Row-Level Security (RLS) Rationale
 
 - The TAEF Spring Boot backend connects using the PostgreSQL superuser/owner role (`postgres`), which automatically bypasses RLS policies in PostgreSQL.
-- By enabling RLS across all 12 tables without defining permissive public policies, direct queries via Supabase REST/GraphQL (`anon` or `authenticated` roles) are completely denied.
+- Verify row-level security and role grants across all 14 tables before exposing the database to client applications.
 - This ensures all data access must pass through TAEF's authenticated middleware with Bearer token validation and strict tenant isolation.
+

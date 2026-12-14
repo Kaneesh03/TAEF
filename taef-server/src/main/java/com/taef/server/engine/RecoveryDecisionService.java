@@ -1,7 +1,6 @@
 package com.taef.server.engine;
 
 import com.taef.core.engine.RecoveryDecisionEngine;
-import com.taef.core.model.FusionResult;
 import com.taef.core.model.RecoveryDecision;
 import com.taef.server.persistence.TransactionRepository;
 import org.springframework.stereotype.Service;
@@ -44,14 +43,18 @@ public class RecoveryDecisionService {
         EvidenceFusionService.FusionExecutionResult fusionExecutionResult =
                 evidenceFusionService.fuseTransactionEvidence(transactionId);
 
-        FusionResult fusionResult = fusionExecutionResult.fusionResult();
-        RecoveryDecision decision = recoveryDecisionEngine.decide(fusionResult);
+        RecoveryDecision decision = decideSnapshot(fusionExecutionResult);
 
         return new RecoveryExecutionResult(
                 transactionId,
                 decision,
                 fusionExecutionResult.evidenceCount()
         );
+    }
+
+    public RecoveryDecision decideSnapshot(EvidenceFusionService.FusionExecutionResult snapshot) {
+        RecoveryDecision proposed = recoveryDecisionEngine.decide(snapshot.fusionResult());
+        return snapshot.checkout() == null ? proposed : snapshot.checkout().apply(proposed);
     }
 
     public record RecoveryExecutionResult(

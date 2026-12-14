@@ -7,7 +7,7 @@ import com.taef.core.model.ReportedState;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.EnumMap;
-import java.util.HashMap;
+import java.util.TreeMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -18,13 +18,15 @@ import java.util.Objects;
  * <p>Formula for each state:
  * <pre>
  *   RawScore(state) = [ &Sigma; reliability(source) &times; exp(-&lambda; &times; &Delta;t) ] &times; [ 1 + &beta; &times; ln(1 + k) ]
- *   Confidence(state) = RawScore(state) / &Sigma; RawScore(all_states)
+ *   Share(state) = RawScore(state) / &Sigma; RawScore(all_states)
+ *   Strength(state) = 1 - product(1 - decayed reliability) over supporting sources
+ *   Confidence = min(winning share, winning strength)
  * </pre>
  *
  * <p>Where:
  * <ul>
  *   <li>{@code &Delta;t} = age in seconds from evidence timestamp to reference time (clamped to &ge; 0).</li>
- *   <li>{@code k} = number of unique, independent evidence sources corroborating the state.</li>
+ *   <li>{@code k} = number of distinct positive-weight sources corroborating the state.</li>
  *   <li>{@code &lambda;} = recency decay rate (per second).</li>
  *   <li>{@code &beta;} = corroboration scaling factor.</li>
  * </ul>
@@ -69,69 +71,36 @@ public class TrustAdaptiveFusionEngine implements FusionEngine {
             return new FusionResult(ReportedState.UNKNOWN, 0.0, normalizedScores);
         }
 
-        // Group evidence by ReportedState, deduplicating multiple records from the same source.
-        // For a given source reporting the same state, we retain the most recent evidence.
-        Map<ReportedState, Map<String, Evidence>> sourcesByState = new EnumMap<>(ReportedState.class);
-        for (ReportedState state : ReportedState.values()) {
-            sourcesByState.put(state, new HashMap<>());
+        // One current observation per source across ALL states. Sort for reproducible sums.
+        Map<String, Evidence> latest = new TreeMap<>();
+        for (Evidence e : evidenceList) {
+            if (e == null || e.getSourceId() == null || e.getSourceId().isBlank()
+                    || e.getReportedState() == null || e.getTimestamp() == null) continue;
+            latest.merge(e.getSourceId(), e, TrustAdaptiveFusionEngine::resolveLatest);
         }
 
-        int validCount = 0;
-        for (Evidence evidence : evidenceList) {
-            if (evidence == null || evidence.getSourceId() == null || evidence.getReportedState() == null) {
-                continue;
-            }
-            validCount++;
-            ReportedState state = evidence.getReportedState();
-            String sourceId = evidence.getSourceId();
-
-            Map<String, Evidence> sourceMap = sourcesByState.get(state);
-            Evidence existing = sourceMap.get(sourceId);
-            if (existing == null || isMoreRecent(evidence, existing)) {
-                sourceMap.put(sourceId, evidence);
-            }
-        }
-
-        if (validCount == 0) {
-            return new FusionResult(ReportedState.UNKNOWN, 0.0, normalizedScores);
+        Map<ReportedState, Double> weights = new EnumMap<>(ReportedState.class);
+        Map<ReportedState, Double> strengths = new EnumMap<>(ReportedState.class);
+        Map<ReportedState, Integer> counts = new EnumMap<>(ReportedState.class);
+        for (Evidence e : latest.values()) {
+            double reliability = e.getSourceReliabilityAtCapture();
+            if (!Double.isFinite(reliability) || reliability <= 0) continue;
+            Duration age = Duration.between(e.getTimestamp(), referenceTime);
+            double seconds = age.isNegative() ? 0 : age.getSeconds() + age.getNano() / 1e9;
+            double weight = Math.min(1, reliability) * Math.exp(-config.lambda() * seconds);
+            if (weight <= 0) continue;
+            ReportedState state = e.getReportedState();
+            counts.merge(state, 1, Integer::sum);
+            weights.merge(state, weight, Double::sum);
+            // Incremental complement product avoids cancellation for tiny weights.
+            strengths.merge(state, weight, (strength, w) -> strength + (1 - strength) * w);
         }
 
         Map<ReportedState, Double> rawScores = new EnumMap<>(ReportedState.class);
         double totalRawScore = 0.0;
-
         for (ReportedState state : ReportedState.values()) {
-            Map<String, Evidence> uniqueSources = sourcesByState.get(state);
-            int k = uniqueSources.size();
-
-            if (k == 0) {
-                rawScores.put(state, 0.0);
-                continue;
-            }
-
-            double sumWeightedReliability = 0.0;
-            for (Evidence evidence : uniqueSources.values()) {
-                double reliability = Math.clamp(evidence.getSourceReliabilityAtCapture(), 0.0, 1.0);
-
-                double deltaSeconds = 0.0;
-                if (evidence.getTimestamp() != null && evidence.getTimestamp().isBefore(referenceTime)) {
-                    deltaSeconds = Duration.between(evidence.getTimestamp(), referenceTime).toMillis() / 1000.0;
-                }
-
-                double decay = Math.exp(-config.lambda() * deltaSeconds);
-                if (Double.isNaN(decay) || Double.isInfinite(decay)) {
-                    decay = 0.0;
-                }
-
-                sumWeightedReliability += reliability * decay;
-            }
-
-            double corroborationBonus = 1.0 + config.beta() * Math.log(1.0 + k);
-            double stateRawScore = sumWeightedReliability * corroborationBonus;
-
-            if (Double.isNaN(stateRawScore) || Double.isInfinite(stateRawScore) || stateRawScore < 0.0) {
-                stateRawScore = 0.0;
-            }
-
+            int k = counts.getOrDefault(state, 0);
+            double stateRawScore = weights.getOrDefault(state, 0.0) * (1 + config.beta() * Math.log1p(k));
             rawScores.put(state, stateRawScore);
             totalRawScore += stateRawScore;
         }
@@ -141,7 +110,7 @@ public class TrustAdaptiveFusionEngine implements FusionEngine {
         }
 
         ReportedState winningState = ReportedState.UNKNOWN;
-        double highestConfidence = -1.0;
+        double highestShare = -1.0;
         boolean isTie = false;
 
         for (ReportedState state : ReportedState.values()) {
@@ -150,25 +119,35 @@ public class TrustAdaptiveFusionEngine implements FusionEngine {
             normalized = Math.clamp(normalized, 0.0, 1.0);
             normalizedScores.put(state, normalized);
 
-            if (normalized > highestConfidence) {
-                highestConfidence = normalized;
+            if (normalized > highestShare) {
+                highestShare = normalized;
                 winningState = state;
                 isTie = false;
-            } else if (Double.compare(normalized, highestConfidence) == 0 && highestConfidence > 0.0) {
+            } else if (Double.compare(normalized, highestShare) == 0 && highestShare > 0.0) {
                 isTie = true;
             }
         }
 
         if (isTie) {
-            winningState = ReportedState.UNKNOWN;
+            double tiedConfidence = highestShare;
+            for (ReportedState state : ReportedState.values()) {
+                if (normalizedScores.get(state) == highestShare) {
+                    tiedConfidence = Math.min(tiedConfidence, strengths.get(state));
+                }
+            }
+            return new FusionResult(ReportedState.UNKNOWN, tiedConfidence, normalizedScores);
         }
-
-        return new FusionResult(winningState, highestConfidence, normalizedScores);
+        double confidence = Math.min(highestShare, strengths.get(winningState));
+        return new FusionResult(winningState, confidence, normalizedScores);
     }
 
-    private boolean isMoreRecent(Evidence a, Evidence b) {
-        if (a.getTimestamp() == null) return false;
-        if (b.getTimestamp() == null) return true;
-        return a.getTimestamp().isAfter(b.getTimestamp());
+    private static Evidence resolveLatest(Evidence a, Evidence b) {
+        int time = a.getTimestamp().compareTo(b.getTimestamp());
+        if (time != 0) return time > 0 ? a : b;
+        // A timestamp alone cannot order conflicting reports. Preserve uncertainty.
+        double reliability = Math.min(a.getSourceReliabilityAtCapture(), b.getSourceReliabilityAtCapture());
+        ReportedState state = a.getReportedState() == b.getReportedState()
+                ? a.getReportedState() : ReportedState.UNKNOWN;
+        return new Evidence(a.getSourceId(), a.getTransactionId(), state, a.getTimestamp(), reliability);
     }
 }

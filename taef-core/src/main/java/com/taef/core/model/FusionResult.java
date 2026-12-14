@@ -21,10 +21,12 @@ public class FusionResult {
         return decidedState;
     }
 
+    /** Decision score bounded by the strength of supporting evidence. */
     public double getConfidence() {
         return confidence;
     }
 
+    /** Relative shares before the confidence cap. These are not calibrated probabilities. */
     public Map<ReportedState, Double> getScoresByState() {
         return scoresByState;
     }

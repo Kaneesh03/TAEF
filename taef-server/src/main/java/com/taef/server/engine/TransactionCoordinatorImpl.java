@@ -7,6 +7,9 @@ import com.taef.server.persistence.TransactionEntity;
 import com.taef.server.persistence.TransactionEventEntity;
 import com.taef.server.persistence.TransactionEventRepository;
 import com.taef.server.persistence.TransactionRepository;
+import com.taef.server.participant.ParticipantConfigRepository;
+import com.taef.server.participant.ParticipantConfigEntity;
+import com.taef.server.security.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,10 +25,13 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
     private final TransactionRepository transactionRepository;
     private final TransactionEventRepository transactionEventRepository;
     private final ResourceManager resourceManager;
+    private final ParticipantConfigRepository participants;
 
     public TransactionCoordinatorImpl(TransactionRepository transactionRepository,
                                     TransactionEventRepository transactionEventRepository,
-                                    ResourceManager resourceManager) {
+                                    ResourceManager resourceManager,
+                                    ParticipantConfigRepository participants) {
+        this.participants = participants;
         this.transactionRepository = transactionRepository;
         this.transactionEventRepository = transactionEventRepository;
         this.resourceManager = resourceManager;
@@ -34,8 +40,8 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
     @Override
     @Transactional
     public String createTransaction(String orderId, List<String> resourceIds) {
-        String tenantId = com.taef.server.security.TenantContext.isPresent()
-                ? com.taef.server.security.TenantContext.getCurrentTenant()
+        String tenantId = TenantContext.isPresent()
+                ? TenantContext.getCurrentTenant()
                 : "default_app";
         return createTransaction(tenantId, orderId, resourceIds);
     }
@@ -56,6 +62,13 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
                 0,
                 null
         );
+        if (TenantContext.isPresent() || !"default_app".equals(effectiveAppId)) {
+            var ids = participants.findByAppId(effectiveAppId).stream()
+                    .map(ParticipantConfigEntity::getParticipantId).toList();
+            entity.bindCheckout(authority(effectiveAppId, ids, "PAYMENT", "payment_gateway"),
+                    authority(effectiveAppId, ids, "INVENTORY", "inventory_service"),
+                    authority(effectiveAppId, ids, "ORDER", "order_service"));
+        }
         transactionRepository.save(entity);
 
         TransactionEventEntity event = new TransactionEventEntity(
@@ -75,6 +88,15 @@ public class TransactionCoordinatorImpl implements TransactionCoordinator {
         }
 
         return transactionId.toString();
+    }
+
+    static String authority(String appId, List<String> ids, String role, String alias) {
+        if (ids.isEmpty()) return role;
+        var matches = ids.stream().filter(id -> role.equalsIgnoreCase(id) || alias.equalsIgnoreCase(id)).toList();
+        if (matches.size() != 1 || appId.length() + 1 + matches.getFirst().length() > 100) {
+            throw new IllegalTransactionStateException("Configure exactly one " + role + " authority for this app.");
+        }
+        return appId + ":" + matches.getFirst();
     }
 
     @Override
