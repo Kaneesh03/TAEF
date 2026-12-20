@@ -17,23 +17,37 @@ const java = join(process.env.JAVA_HOME, 'bin', 'java');
 const samples = Number(process.argv[2] ?? 10);
 const concurrency = Number(process.argv[3] ?? 1);
 const mode = process.argv[4] ?? '--manual';
-assert(['--manual', '--worker', '--demo-worker', '--restart'].includes(mode));
-const worker = mode === '--worker' || mode === '--demo-worker';
+// Do not propagate payment credentials into Java, build tools or PostgreSQL.
+const gateway = {};
+for (const name of ['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET']) {
+    if (process.argv[5]==='--razorpay' && process.env[name]) gateway[name]=process.env[name];
+    delete process.env[name];
+}
+delete process.env.NEXA_CONTRACT_PORT;
+if(process.argv[5]==='--razorpay') {
+    assert(mode==='--nexa' && gateway.RAZORPAY_KEY_ID?.startsWith('rzp_test_') && gateway.RAZORPAY_KEY_SECRET,'Test credentials required');
+}
+const nexa = mode === '--nexa' || mode === '--nexa-test';
+assert(nexa || ['--manual', '--worker', '--demo-worker', '--restart'].includes(mode));
+const worker = nexa || mode === '--worker' || mode === '--demo-worker';
 assert(!worker || (samples === 1 && concurrency === 1), 'Use 1 1 --worker for scheduled recovery');
 assert(Number.isInteger(samples) && samples >= 1 && samples <= 500);
 assert(Number.isInteger(concurrency) && concurrency >= 1 && concurrency <= 50);
 const pg = process.env.PG_BIN ?? (process.platform === 'win32' ? 'C:/Program Files/PostgreSQL/16/bin' : '');
 const dir = mkdtempSync(join(tmpdir(), 'taef-baseline-'));
 const data = join(dir, 'db');
-const password = randomUUID();
+const cloud=mode==='--nexa' && ['--razorpay','--cloud-check'].includes(process.argv[5]);
+const scoped=cloud || (mode==='--nexa-test' && process.argv[5]==='--fixture');
+let store,server,serverPort;
+let password = randomUUID();
 const admin = randomUUID();
 const children = [];
 let running = false;
 let interrupted = false;
 process.on('SIGINT', () => { interrupted = true; });
 
-async function port() {
-    const server = createServer().listen(0, '127.0.0.1');
+async function port(requested = 0) {
+    const server = createServer().listen(requested, '127.0.0.1');
     await once(server, 'listening');
     const value = server.address().port;
     server.close();
@@ -49,15 +63,16 @@ async function launch(module, args) {
     console.log('Starting', module);
     const cp = readFileSync(join(root, 'taef-' + module, 'build/baseline/classpath.txt'), 'utf8');
     const main = module === 'server' ? 'TaefServerApplication' : 'TaefSimulatorApplication';
-    const bind = await port();
+    const bind = module==='server' ? (serverPort ??= mode==='--nexa'?8080:await port()) : await port();
     const url = 'http://127.0.0.1:' + bind;
     const env = Object.fromEntries(Object.entries(process.env).filter(([key]) =>
         !/^(SPRING_|TAEF_|SERVER_|FLYWAY_)/i.test(key)));
-    env.SPRING_DATASOURCE_PASSWORD = password;
+    if(module==='server')env.SPRING_DATASOURCE_PASSWORD = password;
     env.TAEF_ADMIN_MASTER_KEY = admin;
     const child = spawn(java, ['-cp', cp, 'com.taef.' + module + '.' + main,
         '--server.address=127.0.0.1', '--server.port=' + bind, ...args],
         { cwd: dir, env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    if(module==='server')server=child;
     children.push(child);
     let output = '';
     let ready = false;
@@ -69,7 +84,7 @@ async function launch(module, args) {
     }
     child.on('error', error => { output += error.message; });
     child.diagnostics = () => output.replaceAll(password, '[hidden]').replaceAll(admin, '[hidden]');
-    for (let i = 0; i < 240; i++) {
+    for (let i = 0; i < (cloud?960:240); i++) {
         if (interrupted || !child.pid || child.exitCode !== null) break;
         if (ready) {
             console.log(module, 'ready');
@@ -94,7 +109,14 @@ async function http(url, token, body, method = body ? 'POST' : 'GET', expected) 
 }
 
 async function run() {
+    if (mode === '--nexa') {
+        for (const number of [3000,8080,8082]) {
+            try { await port(number); }
+            catch (cause) { throw new Error('Port '+number+' unavailable. Stop the existing instance before launching.', {cause}); }
+        }
+    }
     const dbPort = await port();
+    if(!cloud){
     const pwFile = join(dir, 'pw');
     writeFileSync(pwFile, password, { mode: 0o600 });
     postgres('initdb', ['-D', data, '-U', 'baseline', '--auth=scram-sha-256', '--pwfile=' + pwFile,
@@ -102,20 +124,40 @@ async function run() {
     await rm(pwFile);
     postgres('pg_ctl', ['-D', data, '-o', '-h 127.0.0.1 -p ' + dbPort, '-l', join(dir, 'pg.log'), '-w', 'start']);
     running = true;
+    }
+    if(scoped){
+        const {storage}=await import('./phase22.mjs');
+        store=await storage(dir,cloud?null:{host:'127.0.0.1',user:'baseline',password,database:'postgres',port:dbPort});
+        password=store.password;
+        if(cloud)console.log('Verified Supabase session · taef22 and nexa22');
+    }
     const sim = await launch('simulator', ['--taef.simulator.extra-ports=false']);
     const startServer = async enabled => await launch('server', [
-        '--spring.datasource.url=jdbc:postgresql://127.0.0.1:' + dbPort + '/postgres',
-        '--spring.datasource.username=baseline', '--spring.flyway.enabled=true',
+        ...(store?.args??['--spring.datasource.url=jdbc:postgresql://127.0.0.1:'+dbPort+'/postgres','--spring.datasource.username=baseline']), '--spring.flyway.enabled=true',
         '--taef.recovery.worker.enabled=' + enabled, '--taef.demo.enabled=false',
         ...(mode === '--restart' ? ['--taef.recovery.worker.interval=250'] : []),
-        ...(mode === '--demo-worker' ? ['--taef.recovery.stuck-threshold=2s',
+        ...(nexa ? ['--taef.ssrf.allow-loopback=true','--taef.resource.default-lease-ttl=20m'] : []),
+        ...(mode === '--demo-worker' || nexa ? ['--taef.recovery.stuck-threshold=2s',
             '--taef.recovery.worker.interval=1000'] : []),
         ...['payment', 'inventory', 'order'].map(name => '--taef.simulator.' + name + '-url=' + sim)
     ]) + '/api/v1';
     const api = await startServer(worker);
-    const { rawApiKey: key } = await http(api + '/admin/apps', admin,
-        { name: 'Baseline', ownerEmail: 'baseline@example.test' });
+    const register = existing => existing ? http(api+'/admin/apps/'+existing+'/keys/rotate',admin,{gracePeriodSeconds:0}) : http(api + '/admin/apps', admin,
+        { name: nexa ? 'Nexa' : 'Baseline', ownerEmail: 'baseline@example.test' });
+    const {rawApiKey:key,appId}=store?await store.identity(register):await register();
     assert(key);
+    const restartServer=async()=>{
+        await stop(server);
+        children.splice(children.indexOf(server),1);
+        assert.equal(await startServer(worker),api);
+        if(store)assert.equal((await store.identity(register)).appId,appId);
+        console.log('TAEF restarted using the same tenant. Sign in again if prompted.');
+    };
+    if (nexa) {
+        const { runNexa } = await import('./nexa-local.mjs');
+        return runNexa({ operator:admin,store,restartServer,serverDown:()=>server.exitCode!==null || !!server.signalCode,gateway, root, dir, pg, dbPort, password, api, key, appId, sim, port, http, children,
+            test: mode === '--nexa-test', interrupted: () => interrupted });
+    }
     function fixture(sql) {
         execFileSync(join(pg, 'psql'), ['-X', '-h', '127.0.0.1', '-p', String(dbPort), '-U', 'baseline',
             '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', sql],
@@ -390,6 +432,7 @@ try {
     throw error;
 } finally {
     for (const child of children.reverse()) await stop(child);
+    if(store)await store.db.end();
     if (running) postgres('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop']);
     // Windows may retain handles briefly after pg_ctl reports shutdown.
     await rm(dir, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});

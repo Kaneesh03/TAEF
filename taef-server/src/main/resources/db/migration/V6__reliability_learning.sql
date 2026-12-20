@@ -3,3 +3,4 @@
 
 ALTER TABLE transactions
   ADD COLUMN IF NOT EXISTS reliability_learned BOOLEAN NOT NULL DEFAULT false;
+

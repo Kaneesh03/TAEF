@@ -73,7 +73,7 @@ public class PaymentServiceSim {
      * Processes a payment charge with idempotency support and fault injection.
      */
     @PostMapping("/charge")
-    public ResponseEntity<PaymentChargeResponse> charge(@RequestBody PaymentChargeRequest request) {
+    public synchronized ResponseEntity<PaymentChargeResponse> charge(@RequestBody PaymentChargeRequest request) {
         // Idempotency guard (FIRST): Check if transactionId already exists
         PaymentRecord existing = paymentStore.get(request.transactionId());
         if (existing != null) {
@@ -94,6 +94,15 @@ public class PaymentServiceSim {
         }
 
         String faultMode = request.faultMode();
+        if ("PARTICIPANT_UNAVAILABLE".equalsIgnoreCase(faultMode)) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(new PaymentChargeResponse(
+                    request.transactionId(), null, "UNAVAILABLE", "Payment service unavailable"));
+        }
+        if ("MANUAL_REVIEW".equalsIgnoreCase(faultMode)) {
+            paymentStore.put(request.transactionId(), new PaymentRecord("UNKNOWN", "PAY-" + UUID.randomUUID()));
+            return ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT).body(new PaymentChargeResponse(
+                    request.transactionId(), null, "TIMEOUT", "Payment requires manual verification"));
+        }
 
         if (faultMode != null && faultMode.equalsIgnoreCase("DECLINED")) {
             paymentStore.put(request.transactionId(), new PaymentRecord("FAILED", null));

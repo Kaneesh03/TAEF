@@ -301,3 +301,4 @@ Across rounds:
 - **Round 3:** Stage 5 penalizes $A$ further ($0.72 \rightarrow 0.648$) and rewards honest sources ($0.955 \rightarrow 0.9595$). Fused confidence increases to $0.8881$.
 
 Because Dempster-Shafer fusion incorporates evidence conflict discounting, as the conflicting participant's reliability $R_A$ decays towards $0.05$, its conflicting mass shrinks. The system becomes increasingly confident in the true consensus, mathematically illustrating how adaptive learning progressively insulates the transaction coordinator from deceptive participants.
+

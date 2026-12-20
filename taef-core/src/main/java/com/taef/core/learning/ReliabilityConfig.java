@@ -30,3 +30,4 @@ public record ReliabilityConfig(double alpha, double min, double max) {
         return new ReliabilityConfig(DEFAULT_ALPHA, DEFAULT_MIN, DEFAULT_MAX);
     }
 }
+

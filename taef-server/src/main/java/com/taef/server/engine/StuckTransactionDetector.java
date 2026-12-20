@@ -107,21 +107,22 @@ public class StuckTransactionDetector {
         int count = 0;
         for (UUID txId : exhaustedIds) {
             try {
-                var tx = transactionRepository.lockForRecovery(txId).orElse(null);
-                if (tx == null || tx.getCurrentState() != TransactionState.IN_DOUBT
-                        || recoveryRetryPolicy.canRetry(tx.getRetryCount())) continue;
-                transactionCoordinator.transitionTo(
-                        txId.toString(),
-                        TransactionState.MANUAL_ESCALATION,
-                        "Retry budget exhausted"
-                );
-                count++;
-                log.warn("Escalated transaction {} to MANUAL_ESCALATION due to exhausted retry budget", txId);
+                if (escalateIfExhausted(txId)) count++;
             } catch (Exception e) {
                 log.error("Failed to escalate transaction {}: {}", txId, e.getMessage(), e);
             }
         }
         return count;
+    }
+
+    @Transactional
+    public boolean escalateIfExhausted(UUID txId) {
+        var tx = transactionRepository.lockForRecovery(txId).orElse(null);
+        if (tx == null || tx.getCurrentState() != TransactionState.IN_DOUBT
+                || recoveryRetryPolicy.canRetry(tx.getRetryCount())) return false;
+        transactionCoordinator.transitionTo(txId.toString(), TransactionState.MANUAL_ESCALATION,
+                "Retry budget exhausted");
+        return true;
     }
 
     public Duration getStuckThreshold() {

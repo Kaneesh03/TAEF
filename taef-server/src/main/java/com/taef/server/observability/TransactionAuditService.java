@@ -66,6 +66,9 @@ public class TransactionAuditService {
         return buildAuditTimeline(transactionId, tenantId);
     }
 
+    @org.springframework.beans.factory.annotation.Value("${taef.fusion.lambda:0.01}")
+    private double decayRate = 0.01;
+
     @Transactional(readOnly = true)
     public TransactionAuditResponse buildAuditTimeline(String transactionId, String expectedAppId) {
         UUID uuid = parseUuid(transactionId);
@@ -129,11 +132,16 @@ public class TransactionAuditService {
 
         // 3. Evidence Observations
         List<EvidenceEntity> evidenceList = evidenceRepository.findByTransactionIdOrderByCapturedAtAsc(uuid);
+        Instant observedAt = Instant.now();
         for (EvidenceEntity ev : evidenceList) {
             Map<String, Object> details = new HashMap<>();
             details.put("sourceId", ev.getSourceId());
             details.put("reportedState", ev.getReportedState().name());
             details.put("reliabilityAtCapture", ev.getReliabilityAtCapture());
+            details.put("inCurrentBatch", !tx.requiresCheckoutAuthority() ||
+                    (tx.getEvidenceBatch() != null && tx.getEvidenceBatch().equals(ev.getEvidenceBatch())));
+            details.put("decayRate", decayRate);
+            details.put("asOf", observedAt.toString());
 
             timeline.add(new TimelineEntry(
                     ev.getCapturedAt(),

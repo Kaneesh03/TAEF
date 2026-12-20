@@ -62,8 +62,13 @@ public class RecoveryWorker {
         this.batchSize = batchSize > 0 ? batchSize : 10;
     }
 
+    @Value("${taef.recovery.ready-file:}")
+    private String readyFile = "";
+
     @Scheduled(fixedDelayString = "${taef.recovery.worker.interval:5000}")
     public void scheduledSweep() {
+        // Avoid spending retries while the persistent storefront is still starting.
+        if (!readyFile.isBlank() && !java.nio.file.Files.isRegularFile(java.nio.file.Path.of(readyFile))) return;
         if (!enabled) {
             log.trace("Recovery worker scheduled sweep skipped: worker is disabled");
             return;
@@ -141,6 +146,14 @@ public class RecoveryWorker {
                 AutonomousRecoveryPipeline.RecoveryPipelineResult result =
                         autonomousRecoveryPipeline.processTransaction(txId.toString());
 
+                if (result.stateAfter() == TransactionState.IN_DOUBT
+                        && stuckTransactionDetector.escalateIfExhausted(txId)) {
+                    escalatedTransactions++;
+                    metricsRegistry.recordExhaustedTransactionsEscalated(1);
+                    metricsRegistry.incrementRecoveriesEscalated();
+                    candidatesProcessed++;
+                    continue;
+                }
                 if (result.success()) {
                     candidatesProcessed++;
                     if (result.stateAfter() == TransactionState.COMPLETED) {

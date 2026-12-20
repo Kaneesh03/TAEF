@@ -99,3 +99,4 @@ Enabling RLS on all 12 tables ensures that direct HTTP / PostgREST queries using
   - 0 occurrences of deprecated master secret literal.
   - 0 tracked build or bin artifacts in Git index.
   - Scenario `trust-learning` registered and verified.
+

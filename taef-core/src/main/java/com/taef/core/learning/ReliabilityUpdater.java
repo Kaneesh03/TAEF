@@ -53,3 +53,4 @@ public final class ReliabilityUpdater {
         return update(current, wasCorrect, cfg.alpha(), cfg.min(), cfg.max());
     }
 }
+

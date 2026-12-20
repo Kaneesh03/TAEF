@@ -120,6 +120,18 @@ public class TransactionV1Controller {
         ));
     }
 
+    /** Verify a normal checkout without reporting a fictitious payment timeout. */
+    @PostMapping("/{id}/verify")
+    public ResponseEntity<?> verifyCheckout(@PathVariable("id") String id) {
+        TransactionEntity tx = transactionRepository.findByTransactionIdAndAppId(parseUuid(id), resolveTenant())
+                .orElseThrow(() -> new NoSuchElementException("Transaction not found"));
+        if (tx.getCurrentState() != TransactionState.RUNNING) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("status", tx.getCurrentState()));
+        }
+        transactionCoordinator.transitionTo(id, TransactionState.IN_DOUBT, "Checkout submitted for participant verification");
+        return ResponseEntity.ok(autonomousRecoveryPipeline.processTransaction(id));
+    }
+
     @PostMapping("/{id}/recovery/trigger")
     public ResponseEntity<?> triggerRecovery(@PathVariable("id") String id) {
         UUID uuid = parseUuid(id);

@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useCallback } from "react";
+import NexaControls from "./NexaControls";
+import Insights from "./Insights";
+import {LiveFlow,Replay} from "./Flow";
+import {LayoutDashboard,ChartColumn,FlaskConical,Rows3,RadioTower,Play,Menu,Boxes} from "lucide-react";
 import {
   Activity,
   AlertCircle,
@@ -78,7 +82,15 @@ export default function App() {
   const [auditData, setAuditData] = useState<TransactionAuditData | null>(null);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState<string | null>(null);
-  const [activeModalTab, setActiveModalTab] = useState<"fusion" | "evidence" | "timeline">("fusion");
+  const [activeModalTab, setActiveModalTab] = useState<"fusion" | "evidence" | "timeline" | "replay">("fusion");
+  const [current,setCurrent]=useState("overview");
+  const [revision,refresh]=useState(0);
+  const [drawer,setDrawer]=useState(false);
+  useEffect(()=>{
+    function escape(e:KeyboardEvent){if(e.key==="Escape"){setInspectTxId(null);setDrawer(false)}}
+    window.addEventListener("keydown",escape);
+    return ()=>window.removeEventListener("keydown",escape);
+  },[]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Show/hide participant config panel
@@ -127,7 +139,7 @@ export default function App() {
       setApps(list);
       if (list.length > 0 && !selectedAppId) {
         // Default to Nexa if available, otherwise first app
-        const nexa = list.find((a) => a.appId.includes("nexa"));
+        const nexa = list.find((a) => a.name.toLowerCase()==="nexa" || a.appId.includes("nexa"));
         setSelectedAppId(nexa ? nexa.appId : list[0].appId);
       }
     } catch (err: unknown) {
@@ -143,8 +155,10 @@ export default function App() {
   }, [session, loadApps]);
 
   // 4. Load tenant overview & transactions
+  const requestNumber = React.useRef(0);
   const loadTenantData = useCallback(async () => {
     if (!selectedAppId) return;
+    const request = ++requestNumber.current;
     setLoading(true);
     try {
       const [ov, txs, parts] = await Promise.all([
@@ -157,7 +171,10 @@ export default function App() {
         }),
         api.getParticipants(selectedAppId).catch(() => []),
       ]);
+      if (request !== requestNumber.current) return;
       setOverview(ov);
+      setApps(current => current.map(app => app.appId === selectedAppId
+        ? {...app,totalTransactions:ov.totalTransactions} : app));
       setTxPage(txs);
       setParticipants(parts);
       setError(null);
@@ -166,7 +183,7 @@ export default function App() {
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg);
     } finally {
-      setLoading(false);
+      if (request === requestNumber.current) setLoading(false);
     }
   }, [selectedAppId, debouncedSearch, stateFilter, page]);
 
@@ -179,11 +196,10 @@ export default function App() {
   // 5. Auto-polling interval
   useEffect(() => {
     if (!session || !selectedAppId || !autoRefresh) return;
-    const interval = setInterval(() => {
-      loadTenantData();
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [session, selectedAppId, autoRefresh, loadTenantData]);
+    if(loading)return;
+    const timer = window.setTimeout(loadTenantData,2000);
+    return () => clearTimeout(timer);
+  }, [session, selectedAppId, autoRefresh, loadTenantData,loading]);
 
   // Handle Login
   async function handleLogin(e: React.FormEvent) {
@@ -211,27 +227,38 @@ export default function App() {
     setTxPage(null);
     setApps([]);
     setSelectedAppId("");
+    setInspectTxId(null);setAuditData(null);setParticipants([]);setLastUpdated(null);setPage(0);setSearch("");setStateFilter("ALL");requestNumber.current++;
   }
 
-  // Inspect Transaction Modal
-  async function openInspectModal(txId: string) {
-    if (!selectedAppId) return;
+  function openInspectModal(txId: string) {
     setInspectTxId(txId);
     setAuditLoading(true);
     setAuditError(null);
     setAuditData(null);
     setActiveModalTab("fusion");
-
-    try {
-      const audit = await api.getTransactionAudit(selectedAppId, txId);
-      setAuditData(audit);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setAuditError(msg);
-    } finally {
-      setAuditLoading(false);
-    }
   }
+
+  useEffect(() => {
+    if (!session || !selectedAppId || !inspectTxId) return;
+    let active = true;
+    let timer: number;
+    const poll = async () => {
+      try {
+        const audit = await api.getTransactionAudit(selectedAppId, inspectTxId);
+        if (!active) return;
+        setAuditData(audit);
+        setAuditError(null);
+        if (["COMPLETED", "COMPENSATED", "MANUAL_ESCALATION"].includes(audit.transaction.status)) return;
+      } catch (err) {
+        if (active) setAuditError(err instanceof Error ? err.message : String(err));
+      } finally {
+        if (active) setAuditLoading(false);
+      }
+      if (active && autoRefresh) timer = window.setTimeout(poll, 1500);
+    };
+    poll();
+    return () => { active = false; clearTimeout(timer); };
+  }, [session, selectedAppId, inspectTxId, autoRefresh]);
 
   function copyToClipboard(text: string, id: string) {
     navigator.clipboard.writeText(text);
@@ -267,17 +294,11 @@ export default function App() {
   // LOGIN SCREEN
   if (!session) {
     return (
-      <div className="min-h-screen bg-neutral-950 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-neutral-900 border border-neutral-800 rounded-2xl p-8 shadow-2xl space-y-6">
-          <div className="text-center space-y-2">
-            <div className="inline-grid h-12 w-12 place-items-center rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 mx-auto">
-              <Shield className="h-6 w-6" />
-            </div>
-            <h1 className="text-xl font-bold tracking-tight text-white">TAEF Recovery Engine</h1>
-            <p className="text-xs text-neutral-400">
-              Trust-Adaptive Evidence Fusion &bull; Standalone Middleware Monitor
-            </p>
-          </div>
+      <div className="login24">
+        <div className="login-panel">
+          <div className="brand24"><Layers/>TAEF</div>
+          <h1>Recovery console</h1>
+          <p className="hint24">Sign in to monitor transactions and review recovery decisions.</p>
 
           {loginError && (
             <div className="p-3 rounded-lg border border-rose-800/80 bg-rose-950/40 text-rose-300 text-xs flex items-center gap-2">
@@ -319,11 +340,7 @@ export default function App() {
               )}
             </button>
           </form>
-
-          <div className="pt-2 border-t border-neutral-800 text-center text-[11px] text-neutral-500 space-y-1">
-            <p>Target Middleware Host: <code className="text-neutral-400">http://localhost:8080</code></p>
-            <p>Dashboard Port: <code className="text-neutral-400">8082</code> (Standalone)</p>
-          </div>
+          <p className="hint24">Use the private credential from your launcher.</p>
         </div>
       </div>
     );
@@ -331,100 +348,31 @@ export default function App() {
 
   // AUTHENTICATED DASHBOARD VIEW
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-100 pb-16">
-      {/* Top Header */}
-      <header className="border-b border-neutral-800 bg-neutral-900/90 backdrop-blur sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            {/* Title & Badge */}
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 grid place-items-center">
-                <Shield className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-bold text-white tracking-tight">TAEF Monitor</span>
-                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                    PORT 8082
-                  </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-neutral-800 text-neutral-400 border border-neutral-700">
-                    Role: {session.role}
-                  </span>
-                </div>
-                <p className="text-[11px] text-neutral-400">
-                  Trust-Adaptive Evidence Fusion &bull; Standalone Middleware Console
-                </p>
-              </div>
-            </div>
-
-            {/* Tenant Selector & Live Controls */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Multi-Tenant Selector */}
-              <div className="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs">
-                <Server className="h-3.5 w-3.5 text-neutral-400" />
-                <span className="text-neutral-500 text-[11px]">Tenant:</span>
-                <select
-                  value={selectedAppId}
-                  onChange={(e) => {
-                    setSelectedAppId(e.target.value);
-                    setPage(0);
-                  }}
-                  className="bg-transparent text-amber-300 font-mono font-semibold outline-none cursor-pointer"
-                >
-                  {apps.map((a) => (
-                    <option key={a.appId} value={a.appId} className="bg-neutral-900 text-white font-mono">
-                      {a.name} ({a.appId}) [{a.totalTransactions} txs]
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Status Indicator */}
-              <div className="flex items-center gap-1.5 text-xs text-neutral-400">
-                <span className={`inline-block h-2 w-2 rounded-full ${error ? "bg-rose-500 animate-ping" : "bg-emerald-500 animate-pulse"}`} />
-                <span className="hidden sm:inline">{error ? "Error" : "Connected"}</span>
-              </div>
-
-              {/* Auto Poll Toggle */}
-              <button
-                type="button"
-                onClick={() => setAutoRefresh((v) => !v)}
-                className={`text-xs px-2.5 py-1.5 rounded-lg font-medium border transition cursor-pointer ${
-                  autoRefresh
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-300 hover:bg-amber-500/20"
-                    : "bg-neutral-800 border-neutral-700 text-neutral-400 hover:bg-neutral-700"
-                }`}
-              >
-                Auto: {autoRefresh ? "5s ON" : "PAUSED"}
-              </button>
-
-              {/* Refresh Button */}
-              <button
-                type="button"
-                onClick={loadTenantData}
-                disabled={loading}
-                className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg font-semibold bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-200 transition cursor-pointer"
-              >
-                <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-amber-400" : ""}`} />
-                <span>Refresh</span>
-              </button>
-
-              {/* Logout Button */}
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Log out of TAEF Dashboard"
-                className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-700 text-neutral-400 hover:text-white transition cursor-pointer"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        </div>
+    <div className="console24" id="overview">
+      <aside className={"rail24 "+(drawer?"expanded":"")}>
+        <div className="brand24"><Layers/>TAEF</div>
+        <p className="rail-label">Workspace</p>
+        <nav>{([["overview","Overview",LayoutDashboard],["orders","Transactions",Rows3],["insights","Analytics",ChartColumn],["services","Participants",RadioTower],["lab","Fault Injection Lab",FlaskConical],["review","Manual review",ShieldCheck]] as const)
+          .filter(([id])=>!["lab","review"].includes(id)||apps.some(a=>a.appId===selectedAppId&&a.name.toLowerCase()==="nexa"))
+          .map(([id,name,Icon])=><a href={"#"+id} key={id} aria-current={current===id?"location":undefined} onClick={()=>{setCurrent(id);setDrawer(false)}}><Icon/>{name}</a>)}</nav>
+        <div className="rail-user"><div className="avatar24"><Shield size={17}/></div><div>{session.role==="OPERATOR"?"Operator":"Tenant viewer"}<small>Dashboard session</small></div>
+          <button title="Sign out" aria-label="Sign out" onClick={handleLogout}><LogOut size={17}/></button></div>
+      </aside>
+      {drawer&&<button aria-label="Close navigation" className="veil24" onClick={()=>setDrawer(false)}/>}
+      <header className="top24">
+        <button className="menu24" aria-label="Open navigation" onClick={()=>setDrawer(true)}><Menu/></button>
+        <div className="tenant24"><Boxes size={17}/><select aria-label="Tenant" value={selectedAppId} onChange={e=>{
+          requestNumber.current++;setOverview(null);setTxPage(null);setParticipants([]);setInspectTxId(null);setSelectedAppId(e.target.value);setPage(0);setSearch("");setStateFilter("ALL");
+        }}>{apps.map(a=><option key={a.appId} value={a.appId}>{a.name} · {a.totalTransactions} txs</option>)}</select></div>
+        <span className="top-label">Recovery console</span>
+        <span className="grow"/>
+        <span className="sync24">{error?"Offline":lastUpdated?"Updated "+lastUpdated.toLocaleTimeString():"Connecting…"}</span>
+        <button className={"secondary24 "+(autoRefresh&&!error?"mint":"")} aria-pressed={autoRefresh} onClick={()=>setAutoRefresh(v=>!v)}><i className="dot24"/>{autoRefresh?"Auto · 2s":"Paused"}</button>
+        <button className="secondary24" title="Refresh dashboard" aria-label="Refresh dashboard" onClick={()=>{refresh(v=>v+1);loadTenantData()}}><RefreshCw size={15} className={loading?"animate-spin":""}/></button>
       </header>
-
-      {/* Main Content Area */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+      <main className="workspace24">
+        <div className="row24 page-title"><div><small className="eyeline">Distributed transactions</small><h1>Recovery overview</h1></div>
+        <a href="#orders" className="primary24" onClick={()=>setCurrent("orders")}>View transactions <ChevronRight size={16}/></a></div>
         {/* Error Alert */}
         {error && (
           <div className="rounded-xl border border-rose-800/80 bg-rose-950/40 p-4 text-xs text-rose-200 flex items-start gap-3 shadow-lg">
@@ -439,36 +387,21 @@ export default function App() {
           </div>
         )}
 
-        {/* Selected Application Header Info */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-neutral-800 bg-neutral-900/60">
-          <div>
-            <div className="text-xs text-neutral-400">Currently Monitoring Application:</div>
-            <div className="text-lg font-bold text-white flex items-center gap-2">
-              <span>{apps.find((a) => a.appId === selectedAppId)?.name || selectedAppId}</span>
-              <code className="text-xs text-amber-300 font-mono px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">
-                {selectedAppId}
-              </code>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setShowParticipants((v) => !v)}
-              className="text-xs px-3 py-1.5 rounded-lg border border-neutral-700 bg-neutral-800 hover:bg-neutral-700 text-neutral-300 transition flex items-center gap-1.5 cursor-pointer"
-            >
-              <Sliders className="h-3.5 w-3.5 text-amber-400" />
-              <span>{showParticipants ? "Hide Participants" : `View Participants (${participants.length})`}</span>
-            </button>
-            {lastUpdated && (
-              <span className="text-[11px] text-neutral-500">
-                Last checked: {lastUpdated.toLocaleTimeString()}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Collapsible Registered Participants Section */}
+        <div className="metrics24">{([["ALL","Transactions",Database,"white"],["COMPLETED","Completed",CheckCircle2,"mint"],["IN_DOUBT","In doubt",Clock,"blue"],["COMPENSATED","Compensated",Scale,"gold"],["MANUAL_ESCALATION","Escalated",ShieldAlert,"red"],["RUNNING","Running",Activity,"lilac"]] as const).map(([key,name,Icon,color])=>
+          <button key={key} className={color} onClick={()=>{setPage(0);setSearch("");setStateFilter(key);setCurrent("orders");document.getElementById("orders")?.scrollIntoView()}}>
+            <span><Icon size={16}/>{name}</span><strong>{overview?(key==="ALL"?totalTxs:countsByState[key]??0):"—"}</strong>
+            <i style={{width:key==="ALL"?"100%":100*(countsByState[key]??0)/Math.max(1,totalTxs)+"%"}}/>
+          </button>)}</div>
+        <details className="distribution">
+          <summary className="cursor-pointer hover:text-white">Transaction state distribution · {totalTxs} total</summary>
+          <div className="flex h-2 rounded-full overflow-hidden my-3 bg-slate-800">{statesList.map(s=><span key={s.key} className={s.color} style={{width:100*s.count/Math.max(1,totalTxs)+"%"}}/>)}</div>
+          <div className="flex gap-3 flex-wrap">{statesList.map(s=><span key={s.key}><i className={"inline-block rounded-full size-2 mr-1 "+s.color}/>{s.label} · {s.count} ({Math.round(100*s.count/Math.max(1,totalTxs))}%)</span>)}</div>
+        </details>
+        <LiveFlow key={selectedAppId} app={selectedAppId} tx={txPage?.transactions[0]} refresh={autoRefresh} revision={revision}
+          inspect={openInspectModal} replay={id=>{openInspectModal(id);setActiveModalTab("replay")}}/>
+        <NexaControls operator={session.role==='OPERATOR'} appId={selectedAppId} inspect={openInspectModal} refresh={autoRefresh}/>
+        <Insights key={"stats"+selectedAppId} app={selectedAppId} revision={revision} refresh={autoRefresh} participants={participants} inspect={openInspectModal}/>
+        <button className="secondary24 self-start" onClick={()=>setShowParticipants(v=>!v)}><Server size={15}/>{showParticipants?"Hide":"View"} participant configuration ({participants.length})</button>
         {showParticipants && (
           <div className="rounded-xl border border-neutral-800 bg-neutral-900/40 p-5 space-y-3 animate-fade-in">
             <div className="flex items-center gap-2">
@@ -500,130 +433,9 @@ export default function App() {
           </div>
         )}
 
-        {/* Top Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-          {/* Total Transactions */}
-          <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-4 shadow-sm hover:border-neutral-700 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider">Total</span>
-              <Database className="h-4 w-4 text-neutral-500" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-white tracking-tight">
-              {loading && !overview ? "—" : overview?.totalTransactions ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-neutral-500">Registered with TAEF</div>
-          </div>
-
-          {/* Completed */}
-          <div className="rounded-xl border border-emerald-900/40 bg-emerald-950/20 p-4 shadow-sm hover:border-emerald-800/60 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-emerald-400 uppercase tracking-wider">Completed</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-emerald-300 tracking-tight">
-              {loading && !overview ? "—" : overview?.recoveredCompletedCount ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-emerald-400/80">Confirmed &amp; verified</div>
-          </div>
-
-          {/* In-Doubt / Waiting */}
-          <div className="rounded-xl border border-blue-900/40 bg-blue-950/20 p-4 shadow-sm hover:border-blue-800/60 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-blue-400 uppercase tracking-wider">In Doubt</span>
-              <Clock className="h-4 w-4 text-blue-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-blue-300 tracking-tight">
-              {loading && !overview ? "—" : overview?.waitingCount ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-blue-400/80">Awaiting evidence / retry</div>
-          </div>
-
-          {/* Compensated */}
-          <div className="rounded-xl border border-amber-900/40 bg-amber-950/20 p-4 shadow-sm hover:border-amber-800/60 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-amber-400 uppercase tracking-wider">Compensated</span>
-              <Scale className="h-4 w-4 text-amber-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-amber-300 tracking-tight">
-              {loading && !overview ? "—" : overview?.recoveredCompensatedCount ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-amber-400/80">Safely rolled back</div>
-          </div>
-
-          {/* Manual Escalations */}
-          <div className="rounded-xl border border-rose-900/40 bg-rose-950/20 p-4 shadow-sm hover:border-rose-800/60 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-rose-400 uppercase tracking-wider">Escalated</span>
-              <ShieldAlert className="h-4 w-4 text-rose-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-rose-300 tracking-tight">
-              {loading && !overview ? "—" : overview?.manualEscalationCount ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-rose-400/80">Conflicting evidence review</div>
-          </div>
-
-          {/* Running */}
-          <div className="rounded-xl border border-sky-900/40 bg-sky-950/20 p-4 shadow-sm hover:border-sky-800/60 transition">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-sky-400 uppercase tracking-wider">Running</span>
-              <Activity className="h-4 w-4 text-sky-400" />
-            </div>
-            <div className="mt-2 text-2xl font-bold text-sky-300 tracking-tight">
-              {loading && !overview ? "—" : overview?.runningCount ?? 0}
-            </div>
-            <div className="mt-1 text-[11px] text-sky-400/80">Active in flight</div>
-          </div>
-        </div>
-
-        {/* State Breakdown Visual Distribution Bar */}
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 p-5 shadow-sm space-y-3">
-          <div className="flex items-center justify-between text-xs text-neutral-400">
-            <div className="flex items-center gap-2 font-medium text-neutral-200">
-              <Layers className="h-4 w-4 text-amber-400" />
-              <span>Transaction State Distribution</span>
-            </div>
-            <span>{totalTxs} total distributed transactions</span>
-          </div>
-
-          <div className="h-3 w-full bg-neutral-800 rounded-full overflow-hidden flex">
-            {totalTxs === 0 ? (
-              <div className="h-full w-full bg-neutral-800" />
-            ) : (
-              statesList.map((st) => {
-                if (st.count === 0) return null;
-                const pct = Math.max(1, (st.count / totalTxs) * 100);
-                return (
-                  <div
-                    key={st.key}
-                    style={{ width: `${pct}%` }}
-                    className={`${st.color} transition-all duration-500`}
-                    title={`${st.label}: ${st.count} (${((st.count / totalTxs) * 100).toFixed(1)}%)`}
-                  />
-                );
-              })
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs">
-            {statesList.map((st) => (
-              <div key={st.key} className="flex items-center gap-1.5">
-                <span className={`h-2.5 w-2.5 rounded-full ${st.color}`} />
-                <span className="text-neutral-300">{st.label}:</span>
-                <span className="font-semibold text-white">{st.count}</span>
-                {totalTxs > 0 && (
-                  <span className="text-[10px] text-neutral-500 font-mono">
-                    ({((st.count / totalTxs) * 100).toFixed(0)}%)
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Transactions Table Section */}
-        <div className="rounded-xl border border-neutral-800 bg-neutral-900/60 overflow-hidden shadow-sm">
-          {/* Controls Bar */}
-          <div className="p-4 border-b border-neutral-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <section id="orders" className="panel24 ledger24">
+          <div className="row24"><h2><Rows3/>Transactions</h2><span className="hint24">{txPage?.totalElements??0} results</span></div>
+          <div className="flex flex-col gap-3 py-4">
             <div className="relative flex-1 max-w-md">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
               <input
@@ -804,7 +616,7 @@ export default function App() {
               </div>
             </div>
           )}
-        </div>
+        </section>
       </main>
 
       {/* INSPECTION MODAL */}
@@ -849,7 +661,8 @@ export default function App() {
             </div>
 
             {/* Modal Tabs */}
-            <div className="px-6 border-b border-neutral-800 flex gap-4 bg-neutral-950/60 text-xs font-medium text-neutral-400">
+            <div className="px-6 border-b border-neutral-800 flex gap-4 bg-neutral-950/60 text-xs font-medium text-neutral-400 overflow-x-auto shrink-0 whitespace-nowrap">
+              <button className={"py-3 flex items-center gap-1 "+(activeModalTab==="replay"?"border-b-2 text-amber-400 border-amber-400":"")} onClick={()=>setActiveModalTab("replay")}><Play size={14}/>Replay</button>
               <button
                 type="button"
                 onClick={() => setActiveModalTab("fusion")}
@@ -905,6 +718,7 @@ export default function App() {
                 <div className="py-12 text-center text-neutral-500">No audit data available</div>
               ) : (
                 <>
+                  {activeModalTab==="replay"&&<Replay key={auditData.transaction.transactionId} audit={auditData}/>}
                   {/* TAB 1: EVIDENCE FUSION & DECISIONS */}
                   {activeModalTab === "fusion" && (
                     <div className="space-y-6">
@@ -987,15 +801,18 @@ export default function App() {
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                            <h4 className="font-semibold text-white text-sm">Autonomous Recovery Decision</h4>
+                            <h4 className="font-semibold text-white text-sm">Recorded state · {auditData.transaction.status}</h4>
                           </div>
                           {auditData.latestDecision?.decision && (
                             <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 font-mono">
-                              ACTION: {auditData.latestDecision.decision}
+                              Recalculated · {auditData.latestDecision.decision}
                             </span>
                           )}
                         </div>
 
+                        <p className="text-xs text-neutral-400">Confidence below is recalculated as evidence ages. The recorded transition is preserved in the timeline.</p>
+                        {auditData.timeline.filter(e=>["VERIFIED_SUCCESS","VERIFIED_FAILURE","MANUAL_ESCALATION"].includes(String(e.details?.toState))).slice(-1).map(e=>
+                          <p key={e.timestamp} className="text-xs text-amber-300">Original decision · {e.description}</p>)}
                         {auditData.latestDecision && auditData.latestDecision.available ? (
                           <div className="space-y-3">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -1250,4 +1067,3 @@ export default function App() {
     </div>
   );
 }
-

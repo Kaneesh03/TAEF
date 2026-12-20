@@ -1,0 +1,47 @@
+:root{--bg:#080911;--surface:#121421;--line:#292d43;--sub:#a3acc7;--amber:#b6a4ff;--ink:#f6f6ff}
+.console24,.login24{font-family:"Manrope Variable",sans-serif;background:radial-gradient(ellipse 68% 520px at 42% 0,#29205580,transparent),var(--bg);font-variant-numeric:tabular-nums}
+.console24 :is(h1,h2,h3,.brand24,.metrics24 strong,.hub,.gauge24 strong,.kpis24 strong),.login24 h1{font-family:"Space Grotesk Variable",sans-serif}
+.rail24{background:linear-gradient(#10101f,#0c0d17 60%,#17142a)}
+.brand24 svg{color:#fff;background:linear-gradient(145deg,#b69aff,#6546de);border-radius:11px;padding:6px;width:35px;height:35px;box-shadow:0 5px 24px #875aff44}
+.rail24 nav a[aria-current]{background:linear-gradient(100deg,#8665ff40,#6554bd16);color:#e3ddff}
+.top24{background:#0c0d19dc}
+.eyeline{display:flex;align-items:center;gap:9px;text-transform:uppercase;font-size:10px;letter-spacing:.19em;font-weight:800;color:var(--amber);margin-bottom:5px}
+.eyeline:before{content:"";width:26px;height:9px;transform:skew(-28deg);background:repeating-linear-gradient(90deg,#a48aff 0 4px,transparent 4px 7px)}
+.page-title h1{font-size:clamp(26px,2.6vw,40px)}
+.console24 .primary24,.login24 .primary24{background:linear-gradient(115deg,#cebeff,#9f8aff);color:#180f37;box-shadow:0 4px 20px #7352ff25;border-radius:11px}
+.panel24,.nexa24>div:first-child>*,#review>section{background:linear-gradient(140deg,#181a2b,#10121e 76%);border-radius:18px;box-shadow:inset 0 1px #ffffff06,0 12px 32px #03031224}
+.console24 .metrics24{background:none;border:none;gap:9px;padding:0;overflow:visible}
+.metrics24 button{background:linear-gradient(155deg,color-mix(in srgb,var(--tone) 9%,#141523),#11131f 84%);border:1px solid var(--line);border-radius:15px;padding:15px clamp(9px,1vw,18px);transition:transform .2s,border-color .2s}
+.metrics24 button:hover{transform:translateY(-3px);border-color:var(--tone)}
+.metrics24 button:before{bottom:15px;inset-inline:clamp(9px,1vw,18px);background:#ffffff0c}
+.metrics24 strong{font-weight:550;font-size:31px}
+.metrics24 i{box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent)}
+.distribution{font-size:12px;color:var(--sub);margin-top:-6px}
+.distribution summary{cursor:pointer}
+.flow24>.panel24:first-child{background:radial-gradient(ellipse at 55% 55%,#3928777d,transparent 55%),linear-gradient(125deg,#18192d,#0f111e);border-color:#41395f}
+.network:before{background-image:linear-gradient(#9283ee19 1px,transparent 1px),linear-gradient(90deg,#9283ee19 1px,transparent 1px);background-size:26px 26px;transform:perspective(330px) rotateX(48deg) scale(.87);mask-image:radial-gradient(ellipse,#000 28%,transparent 72%)}
+.node,.outcome{background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 9%,#17192b),#151729);border-color:color-mix(in srgb,var(--tone) 24%,#272940);box-shadow:0 5px 12px #05061b55,inset 0 1px #ffffff0e}
+.node svg,.outcome svg,.signal{filter:drop-shadow(0 0 5px currentColor)}
+.node{transition:transform .2s}.node:hover{transform:translateX(4px)}
+.network .hub{position:relative;background:radial-gradient(circle at 45% 10%,#534091,#1a153f 78%);border-color:#c5b1ff;color:#f7f4ff;box-shadow:inset 0 0 14px #a485ff66,0 0 32px #8462ff80;animation:none}
+.hub small,.hub svg{color:#d2caff}
+.stack3d{position:absolute;inset:0;perspective:360px;pointer-events:none;z-index:-1}
+.stack3d i{position:absolute;inset:-10%;border:1px solid #beaaff;border-radius:23%;background:linear-gradient(120deg,#b59eff77,#5532db55);box-shadow:0 4px #4c39a3,0 7px 17px #775bff59;transform:translateY(var(--y)) rotateX(61deg) rotateZ(45deg)}
+.stack3d i:first-child{--y:52%}.stack3d i:nth-child(2){--y:37%}.stack3d i:last-child{--y:22%}
+.lit .stack3d i{animation:ledgerPulse 4s ease-in-out infinite alternate}
+@keyframes ledgerPulse{to{transform:translateY(calc(var(--y) - 6px)) rotateX(57deg) rotateZ(58deg)}}
+.gauge24{box-shadow:0 0 23px #967bff38;outline:1px dashed #9482d583;outline-offset:5px;margin:6px}
+.secondary24,.panel24 select,.player button{background:#202139;border-color:#383957}
+.console24 :is(button,a,select,input):focus-visible{outline:2px solid #baadff;outline-offset:3px}
+.console24 tbody tr:hover{background:#867aff12}
+@media(max-width:650px){.console24 .metrics24{gap:6px}.metrics24 button{padding:10px 7px}.metrics24 button:before{bottom:10px;inset-inline:7px}.metrics24 strong{font-size:23px}.stack3d i{inset:0}.outcome strong{overflow-wrap:anywhere;max-width:100%}}
+@media(max-width:360px){.network{grid-template-columns:102px 1fr 50px 1fr 66px}.hub{width:50px;height:50px}.node b{font-size:9px}}
+.gold{--tone:#ffc56e}
+.metrics24 button:last-child{border:1px solid var(--line)}
+.metrics24 span{flex-wrap:wrap}
+.page-title{position:relative;isolation:isolate}
+.page-title:before,.page-title:after{content:"";position:absolute;left:60%;width:85px;height:53px;z-index:-1;border:1px solid #b5abff99;border-radius:9px;background:linear-gradient(110deg,#ffffff26,transparent 45%),linear-gradient(0deg,#8a78ff30 58%,#090c28aa 58% 77%,#9380ff55 77%);box-shadow:0 2px #4c4180,0 12px 25px #7761ff24;transform:perspective(300px) rotateX(37deg) rotateY(-26deg) rotateZ(17deg)}
+.page-title:after{left:56%;background:radial-gradient(circle at 81% 73%,#dafcf9 5%,transparent 6%),radial-gradient(circle at 73% 73%,#a897ff 5%,transparent 6%),linear-gradient(125deg,#846dec,#473697 65%,#28275b);animation:cardFloat 5s ease-in-out infinite alternate}
+@keyframes cardFloat{to{translate:-5px -6px;rotate:-4deg}}
+@media(max-width:820px){.page-title:before,.page-title:after{display:none}}
+@media(max-width:1250px) and (min-width:800px){.metrics24 span{gap:4px;font-size:11px}.metrics24 button{padding-inline:8px}.metrics24 button:before{inset-inline:8px}}

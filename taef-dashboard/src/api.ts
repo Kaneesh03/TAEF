@@ -7,7 +7,7 @@ import {
   TransactionListPage,
 } from "./types";
 
-const TAEF_API_URL = "http://localhost:8080";
+const TAEF_API_URL = "";
 const TOKEN_KEY = "taef_dashboard_token";
 
 export function getStoredSessionToken(): string | null {

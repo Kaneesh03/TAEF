@@ -8,3 +8,4 @@ public record CheckoutResponse(
         String message
 ) {
 }
+

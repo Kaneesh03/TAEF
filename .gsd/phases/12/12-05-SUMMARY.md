@@ -54,3 +54,4 @@ duration_minutes: 25
   - `taef-core`: 93 passed
   - `taef-server`: 116 passed (+11 new tests)
   - `taef-simulator`: 25 passed
+

@@ -6,11 +6,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     port: 8082,
-    host: true,
+    host: "127.0.0.1",
+    proxy: {"/api/v1/dashboard": "http://127.0.0.1:8080"},
   },
   preview: {
     port: 8082,
-    host: true,
+    host: "127.0.0.1",
+    proxy: {"/api/v1/dashboard": "http://127.0.0.1:8080"},
   },
 });
 

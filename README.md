@@ -1,5 +1,19 @@
 # TAEF — Trust-Adaptive Evidence Fusion Engine for Distributed Transaction Recovery
 
+[Phase 24 · Transaction flow, replay and recovery analytics](docs/review/PHASE_24.md)
+
+[Phase 23.1 · Live monitoring and the optional Fault Injection Lab](docs/review/PHASE_23_1.md)
+
+[Phase 23 · Operator review and evidence-based resolution](docs/review/PHASE_23.md)
+
+[Phase 22 · Supabase persistence, recovery and demo reset](docs/review/PHASE_22.md)
+
+[Phase 21 · Configure Razorpay Test Mode and verify payment recovery](docs/review/PHASE_21.md)
+
+[Phase 20 · Shop in Nexa and control recovery scenarios from TAEF](docs/review/PHASE_20.md)
+
+[Phase 18 · Run the Nexa checkout and payment recovery demo](docs/review/PHASE_18.md)
+
 A multi-module Java 25 / Gradle (Groovy DSL) distributed transaction assurance and recovery framework with trust-weighted evidence fusion, dynamic participant adapter contracts, SSRF protections, and an independent monitoring dashboard.
 
 ---

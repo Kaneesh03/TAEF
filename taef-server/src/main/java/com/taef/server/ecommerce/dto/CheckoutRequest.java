@@ -7,3 +7,4 @@ public record CheckoutRequest(
         String faultMode
 ) {
 }
+

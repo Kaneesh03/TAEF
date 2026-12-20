@@ -50,3 +50,4 @@ CREATE INDEX IF NOT EXISTS idx_transactions_app_id ON transactions(app_id);
 CREATE INDEX IF NOT EXISTS idx_api_keys_hash ON api_keys(key_hash);
 CREATE INDEX IF NOT EXISTS idx_api_keys_app_id ON api_keys(app_id);
 CREATE INDEX IF NOT EXISTS idx_participant_configs_app_id ON participant_configs(app_id);
+
